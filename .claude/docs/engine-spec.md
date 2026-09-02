@@ -478,3 +478,18 @@ Decided after the panel: v1 includes a **Skip this time** action ("not this cycl
 - **Feedback:** a skip resets `snoozesSinceCompletion` and `nudgesSinceCompletion` like `'done'` does (the cycle is over), and clears `snoozedUntil` and `pendingNudgeAt`.
 - **One-offs:** skip is not offered.
 - API: `getSchedule` and `clusterCompletions` take an optional `skips: readonly number[]` (epoch ms); `applyNudgeAction` accepts `'skip'`. Tests to add: skip moves the anchor; the spanning gap is dropped and the estimate is unchanged; a skip immediately followed by a completion counts a normal gap from the skip's next session onward; `nextNudgeAt` after a skip = skip + effectiveInterval + grace.
+
+---
+
+## Appendix (1 Sept 2026): related models, and why not Anki
+
+**Anki / spaced repetition (SM-2, FSRS).** Same shape (one interval per item, anchored on the last event, adjusted by a small grade) but the opposite goal: Anki *prescribes* the interval and stretches it multiplicatively while recall holds; Tempo *estimates* an interval that is a fact about the user's life. Running Anki's loop on chores would push laundry to once a quarter. Worth borrowing: FSRS's smooth retrievability curve as a mirror-image "probability this is needed by now" for the due meter (cosmetic; the piecewise ramp in §4.5 stays for v1).
+
+**What Tempo is, in textbook terms.** A robust location/scale estimate (median, MAD) of inter-arrival times under a renewal-process view of completions, with a pseudo-count (Bayesian-style) prior from the seed that fades as evidence arrives, and snooze/dismiss treated as right-censored observations.
+
+**Upgrade paths that keep the one-sentence explanation:**
+1. *Quantile nudge.* Fit a skewed gap distribution (log-normal or Weibull) and nudge at a chosen quantile ("within 8 days, 70% of the time"). §4.5's median + 0.5×tolerance is the two-number approximation. Revisit if dogfood gaps are visibly skewed.
+2. *Proper censoring.* Kaplan–Meier-style use of "not yet" gaps instead of the flat +15% stretch (§4.4), if the stretch ever feels ad hoc.
+3. *Drift.* A state-space/Kalman estimate or change-point detection if "weekly became every nine days" turns out to be common; the 12-gap window handles it slowly today.
+
+**Neighbours in other fields:** period trackers (median of recent cycles with a widening range when data is thin; the closest consumer implementation), predictive maintenance (Weibull time-to-next-service), repeat-purchase interval inference in e-commerce. **Rejected:** exponential smoothing alone (one lapse wrecks it; Donetick's approach), habit-strength scores (measure adherence, not cadence).
