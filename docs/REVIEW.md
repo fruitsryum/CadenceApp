@@ -120,6 +120,19 @@ The current design already keeps the inventory off the home screen: **Today** sh
 Your pick and any notes:
 >
 
+### D2. Duplicate tasks under different names ("do laundry" vs "wash and fold clothes")
+
+If two tasks are really the same chore, each one sees only half the completions and learns a cadence about twice as long as the truth, and a Done on one leaves the other still nudging. So duplicates are not cosmetic; they corrupt the learning. Options:
+
+1. **Suggest at creation** (recommended). As you type a name, match it against your existing tasks and the template library's aliases (laundry = wash clothes = washing = wash and fold). Show "Same as *Wash and fold clothes*?" with **It's the same** (opens that task, or logs a Done if that is what you meant) and **Different** (creates a new task). No AI, works offline.
+2. **Merge later.** In Edit, a "Merge into…" action that unions the two completion logs (safe because the log is append-only) and keeps one name. The merged task learns from the combined history.
+3. **Do nothing** and rely on people noticing. Cheapest, and the failure is silent.
+
+Recommendation: 1 and 2 together, both small. The template library gets an alias list per entry (your brother can own that too).
+
+Your pick and notes (e.g. should the suggestion be automatic or only on request?):
+>
+
 ---
 
 ## E. Comparison with the Gemini conversation (and the real market)
