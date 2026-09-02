@@ -465,3 +465,16 @@ All expected numbers below are derived from `DEFAULT_TUNING`; tests should compu
 - **Delivery verification.** The engine assumes a scheduled notification was delivered once `now >= pendingNudgeAt`; the app must not persist `pendingNudgeAt` when it did not schedule.
 - **Multiple pending notifications per task.** Exactly one is scheduled (`nextNudgeAt`); the app cancels and reschedules on every call.
 - **Partial or fractional completions** ("did half the laundry"), and task dependencies.
+
+---
+
+## Addendum (1 Sept 2026): skip events
+
+Decided after the panel: v1 includes a **Skip this time** action ("not this cycle", e.g. no lawn in January), distinct from `'done'` and `'dismiss'`.
+
+- A skip is recorded as an event `{ at, kind: 'skip' }` in the same log the app folds feedback from (`nudge_events`), never as a completion.
+- **Anchor:** `anchorAt = max(last session endAt, last skip at)`. The cycle restarts from the skip.
+- **Gaps:** any session gap that spans a skip (previous session `endAt` < skip `at` < next session `creditAt`) is **excluded** from the estimator, so a skipped cycle neither shortens nor lengthens the median. `gapCount` counts only the gaps that are used.
+- **Feedback:** a skip resets `snoozesSinceCompletion` and `nudgesSinceCompletion` like `'done'` does (the cycle is over), and clears `snoozedUntil` and `pendingNudgeAt`.
+- **One-offs:** skip is not offered.
+- API: `getSchedule` and `clusterCompletions` take an optional `skips: readonly number[]` (epoch ms); `applyNudgeAction` accepts `'skip'`. Tests to add: skip moves the anchor; the spanning gap is dropped and the estimate is unchanged; a skip immediately followed by a completion counts a normal gap from the skip's next session onward; `nextNudgeAt` after a skip = skip + effectiveInterval + grace.
