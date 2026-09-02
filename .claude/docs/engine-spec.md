@@ -97,6 +97,8 @@ export const MAD_TO_SIGMA = 1.4826;
 export const maxStoredCompletions = (t: Tuning = DEFAULT_TUNING): number => 3 * t.maxGaps;
 ```
 
+**Preconditions (validated on entry for any non-default tuning; `RangeError` otherwise):** every field finite; `clusterMinMs > 0`; `clusterMaxMs >= clusterMinMs`; `clusterFrac >= 0`; `maxGaps` an integer `>= 1`; `pseudoGaps >= 0` (at 0 a seed carries no weight, so a task with no gaps is `'none'` even with a seed); `defaultRelSpread >= 0`; `relSpreadFloor > 0` (tolerance is never zero); `relSpreadCeil >= relSpreadFloor`; `nudgeLatenessZ >= 0` (at 0, or whenever the resulting ramp is shorter than 1 ms, the nudge point is expected-due itself and the due score jumps from 0.5 to 1 there, then rises at the one-off rate); `stretchPerSnooze >= 0`; `maxStretchFactor >= 1`; `minRenudgeMs > 0`; `maxNudgesPerCycle` an integer `>= 1`; `suggestMin <= confidentMin`.
+
 ---
 
 ## 3. API surface
@@ -217,7 +219,7 @@ export interface Session { creditAt: number; endAt: number }
 export function clusterCompletions(log: readonly CompletionInput[], tuning?: Tuning): Session[];
 
 /** Robust cadence estimate from already-clustered sessions (§4.2–4.3). Exported for UI copy and tests. */
-export function estimateCadence(sessions: readonly Session[], seedIntervalMs?: number, tuning?: Tuning): CadenceEstimate;
+export function estimateCadence(sessions: readonly Session[], seedIntervalMs?: number, tuning?: Tuning, skips?: readonly number[]): CadenceEstimate;
 
 /** Fold a delivered pending nudge into the counters (§4.6). Idempotent. Called internally by getSchedule
  *  and applyNudgeAction; exported for tests. */
@@ -225,7 +227,7 @@ export function settleFeedback(feedback: FeedbackState, now: number): FeedbackSt
 
 /** The one call the app makes on every app-open, completion and action: log in, schedule out. */
 export function getSchedule(task: TaskSpec, completions: readonly CompletionInput[],
-                            feedback: FeedbackState, now: number, tuning?: Tuning): Schedule;
+                            feedback: FeedbackState, now: number, tuning?: Tuning, skips?: readonly number[]): Schedule;
 
 /** Reducer for notification/in-app actions (§4.7). Settles first; always clears pendingNudgeAt.
  *  'snooze' throws RangeError unless snoozeForMs is finite and > 0. */
@@ -235,7 +237,10 @@ export function applyNudgeAction(feedback: FeedbackState, action: NudgeAction, n
 /** Build the CompletionEvent for a completion made FROM a nudge: { at, creditAt: expectedDueAt }.
  *  For one-offs / kind 'none' creditAt is omitted. Use plain { at } for self-initiated or backdated completions. */
 export function completionFromNudge(task: TaskSpec, completions: readonly CompletionInput[],
-                                    feedback: FeedbackState, at: number, tuning?: Tuning): CompletionEvent;
+                                    feedback: FeedbackState, at: number, tuning?: Tuning, skips?: readonly number[]): CompletionEvent;
+
+/** Throws RangeError unless every tunable satisfies the preconditions in section 2. Called on entry for any non-default tuning. */
+export function validateTuning(t: Tuning): void;
 
 /** Append an event, sort by `at`, drop non-finite `at`, trim to the newest maxStoredCompletions(tuning). Pure. */
 export function appendCompletion(completions: readonly CompletionInput[], event: CompletionInput,
@@ -365,7 +370,7 @@ Invariants: `nextNudgeAt >= now` whenever non-null; `shouldNudge ⇔ nextNudgeAt
 
 A metronomic weekly task ignored by the user is nudged at ideal, +1 d, +3 d, +6 d, +10 d (spacing 1 d × N), then goes quiet with the in-app badge still showing. An irregular monthly task (tolerance 10.5 d) is nudged at ideal, +10.5 d, +31.5 d, +63 d, +105 d — repeat nudges are as sparse as the task is uncertain.
 
-**App contract.** On every app-open, completion and action: `s = getSchedule(...)`; if `s.shouldNudge` show the nudge in-app; cancel the task's pending local notification and, if `s.nextNudgeAt > now`, schedule one there; persist `s.feedback` (persist it *without* `pendingNudgeAt` if no notification was actually scheduled). A completion made from the nudge is `appendCompletion(log, completionFromNudge(task, log, feedback, now))`; from the list it is `appendCompletion(log, { at: now })`; "Did it earlier" is `{ at: earlier }`.
+**App contract.** On every app-open, completion and action: `s = getSchedule(...)`; if `s.shouldNudge` show the nudge in-app; cancel the task's pending local notification and, if `s.nextNudgeAt > now`, schedule one there; persist `s.feedback` as returned. When `s.nextNudgeAt === now` the in-app nudge *is* the delivery, so `pendingNudgeAt = now` must be persisted and settles on the next call; strip `pendingNudgeAt` only when nothing will reach the user (for example notifications are denied and `nextNudgeAt > now`). A completion made from the nudge is `appendCompletion(log, completionFromNudge(task, log, feedback, now))`; from the list it is `appendCompletion(log, { at: now })`; "Did it earlier" is `{ at: earlier }`.
 
 ### 4.8 Action reducer (`applyNudgeAction`)
 
@@ -413,6 +418,7 @@ The estimate therefore moves only when the user tells it something, and it conve
 - **Same-instant double call:** determinism holds for identical inputs; a second call with the *returned* feedback at the same `now` settles the `pendingNudgeAt = now` nudge (one delivery per acted-on schedule).
 - **Empty `median`/`mad`:** throw RangeError; the engine never calls them empty.
 - **Purity:** no `Date.now`, `Math.random`, module state; inputs never mutated; all outputs JSON-safe.
+- **Persisted-data hygiene (added 2 Sept):** non-finite counters read as 0; non-finite or `null` `snoozedUntil` / `lastNudgeAt` / `pendingNudgeAt` read as absent; a key is never emitted with an `undefined` value. A non-finite `createdAt` cannot anchor a task: recurring with no completions and no skips -> `'none'`; one-off -> the anchor falls back to `dueAt`. `estimateCadence` sorts its sessions defensively.
 
 ---
 
@@ -475,9 +481,10 @@ Decided after the panel: v1 includes a **Skip this time** action ("not this cycl
 - A skip is recorded as an event `{ at, kind: 'skip' }` in the same log the app folds feedback from (`nudge_events`), never as a completion.
 - **Anchor:** `anchorAt = max(last session endAt, last skip at)`. The cycle restarts from the skip.
 - **Gaps:** any session gap that spans a skip (previous session `endAt` < skip `at` < next session `creditAt`) is **excluded** from the estimator, so a skipped cycle neither shortens nor lengthens the median. `gapCount` counts only the gaps that are used.
-- **Feedback:** a skip resets `snoozesSinceCompletion` and `nudgesSinceCompletion` like `'done'` does (the cycle is over), and clears `snoozedUntil` and `pendingNudgeAt`.
+- **Feedback:** `applyNudgeAction(fb, 'skip', now)` returns `INITIAL_FEEDBACK` exactly like `'done'` (counters, `snoozedUntil`, `lastNudgeAt` and `pendingNudgeAt` all cleared): the cycle is over.
+- **Order:** exclusion happens before windowing. The last `maxGaps` *used* gaps are kept, so a skip inside the window extends its reach by one session.
 - **One-offs:** skip is not offered.
-- API: `getSchedule` and `clusterCompletions` take an optional `skips: readonly number[]` (epoch ms); `applyNudgeAction` accepts `'skip'`. Tests to add: skip moves the anchor; the spanning gap is dropped and the estimate is unchanged; a skip immediately followed by a completion counts a normal gap from the skip's next session onward; `nextNudgeAt` after a skip = skip + effectiveInterval + grace.
+- API: `getSchedule`, `estimateCadence` and `completionFromNudge` take an optional `skips: readonly number[]` (epoch ms) after `tuning`. `clusterCompletions` does not: sessions carry no skip information; exclusion happens when gaps are formed. `applyNudgeAction` accepts `'skip'`. Tests to add: skip moves the anchor; the spanning gap is dropped and the estimate is unchanged; a skip immediately followed by a completion counts a normal gap from the skip's next session onward; `nextNudgeAt` after a skip = skip + effectiveInterval + grace.
 
 ---
 

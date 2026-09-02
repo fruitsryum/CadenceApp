@@ -179,6 +179,17 @@ describe('given completionFromNudge', () => {
     expect(stretched.creditAt! / DAY).toBeCloseTo((last + 1.3 * d(7)) / DAY, 9);
   });
 
+  it('when the task runs on a seed alone, then the credit is the seed-based expected due', () => {
+    const seeded: TaskSpec = { id: 's', createdAt: t0, seedIntervalMs: d(7) };
+    expect(completionFromNudge(seeded, [], INITIAL_FEEDBACK, t0 + d(9))).toEqual({ at: t0 + d(9), creditAt: t0 + d(7) });
+  });
+
+  it('when the task is blended, then the credit uses the blended interval (137/17 days after one 10-day gap)', () => {
+    const seeded: TaskSpec = { id: 's', createdAt: t0 - d(1), seedIntervalMs: d(7) };
+    const ev = completionFromNudge(seeded, [{ at: t0 }, { at: t0 + d(10) }], INITIAL_FEEDBACK, t0 + d(21));
+    expect((ev.creditAt! - (t0 + d(10))) / DAY).toBeCloseTo(137 / 17, 6);
+  });
+
   it('when the task is a one-off or has nothing to go on, then the event is a plain { at }', () => {
     expect(completionFromNudge({ ...task, dueAt: t0 + d(3) }, [], INITIAL_FEEDBACK, t0 + d(3))).toEqual({ at: t0 + d(3) });
     expect(completionFromNudge(task, [], INITIAL_FEEDBACK, t0 + d(3))).toEqual({ at: t0 + d(3) });

@@ -195,6 +195,24 @@ describe('given a one-off task due in 3 days', () => {
     expect(Number.isNaN(s.dueScore)).toBe(false);
   });
 
+  it('when the due date is a day before creation, then the score is already 2 at creation', () => {
+    const s = getSchedule({ id: 'late', createdAt: t0, dueAt: t0 - d(1) }, [], INITIAL_FEEDBACK, t0);
+    expect(s.dueScore).toBeCloseTo(2, 12);
+    expect(s.isDue).toBe(true);
+    expect(s.shouldNudge).toBe(true);
+  });
+
+  it('when now sweeps across the due date, then the score never decreases (4000 points, both sides of the kink)', () => {
+    let prev = -1;
+    for (let i = 0; i <= 4000; i++) {
+      const now = t0 + (i * d(8)) / 4000;
+      const s = at(now);
+      expect(s.dueScore).toBeGreaterThanOrEqual(prev);
+      expect(s.isDue).toBe(s.dueScore >= 1);
+      prev = s.dueScore;
+    }
+  });
+
   it('when dueAt is not finite, then the task is treated as recurring', () => {
     const odd: TaskSpec = { id: 'odd', createdAt: t0, dueAt: Number.NaN, seedIntervalMs: d(7) };
     expect(getSchedule(odd, [], INITIAL_FEEDBACK, t0).estimate.kind).toBe('seed-only');
@@ -279,6 +297,84 @@ describe('given random inputs (property tests)', () => {
         expect(s.isDue).toBe(s.dueScore >= 1);
       }),
       { numRuns: 400 },
+    );
+  });
+
+  const arbEvent = fc
+    .record({ at: fc.integer({ min: 0, max: 365 * DAY }), credit: fc.option(fc.integer({ min: -3 * DAY, max: 3 * DAY }), { nil: undefined }) })
+    .map(({ at, credit }) => (credit === undefined ? { at: t0 + at } : { at: t0 + at, creditAt: t0 + at + credit }));
+  const arbRichLog = fc.array(arbEvent, { maxLength: 25 });
+  const arbSkips = fc.array(fc.integer({ min: 0, max: 400 * DAY }).map((x) => t0 + x), { maxLength: 3 });
+  const arbRichFeedback: fc.Arbitrary<FeedbackState> = fc
+    .record({
+      snoozesSinceCompletion: fc.nat({ max: 10 }),
+      nudgesSinceCompletion: fc.nat({ max: 8 }),
+      snoozedUntil: arbOptTime,
+      lastNudgeAt: arbOptTime,
+      pendingNudgeAt: arbOptTime,
+    })
+    .map((r) => {
+      const fb: FeedbackState = { snoozesSinceCompletion: r.snoozesSinceCompletion, nudgesSinceCompletion: r.nudgesSinceCompletion };
+      if (r.snoozedUntil !== undefined) fb.snoozedUntil = r.snoozedUntil;
+      if (r.lastNudgeAt !== undefined) fb.lastNudgeAt = r.lastNudgeAt;
+      if (r.pendingNudgeAt !== undefined) fb.pendingNudgeAt = r.pendingNudgeAt;
+      return fb;
+    });
+  const arbTuning = fc
+    .record({
+      maxGaps: fc.integer({ min: 2, max: 20 }),
+      pseudoGaps: fc.integer({ min: 0, max: 5 }),
+      nudgeLatenessZ: fc.double({ min: 0, max: 2, noNaN: true }),
+      minRenudgeMs: fc.integer({ min: 3_600_000, max: 3 * DAY }),
+      maxNudgesPerCycle: fc.integer({ min: 1, max: 8 }),
+      stretchPerSnooze: fc.double({ min: 0, max: 0.5, noNaN: true }),
+      relSpreadFloor: fc.double({ min: 0.01, max: 0.5, noNaN: true }),
+    })
+    .map((p) => ({ ...T, ...p, relSpreadCeil: Math.max(T.relSpreadCeil, p.relSpreadFloor) }));
+
+  const walk = (value: unknown, where: string, problems: string[]): void => {
+    if (value === undefined) problems.push(`${where} is undefined`);
+    else if (typeof value === 'number' && !Number.isFinite(value)) problems.push(`${where} is ${value}`);
+    else if (Array.isArray(value)) value.forEach((v, i) => walk(v, `${where}[${i}]`, problems));
+    else if (value !== null && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value as Record<string, unknown>)) walk(v, `${where}.${k}`, problems);
+    }
+  };
+
+  it('then with credits, skips, pending nudges and tuning variations the invariants still hold and every output is JSON-safe', () => {
+    fc.assert(
+      fc.property(arbRichLog, arbSeed, arbDue, arbRichFeedback, arbSkips, arbTuning, arbNow, (log, seed, dueAt, fb, skips, tuning, now) => {
+        const s = getSchedule(makeTask(seed, dueAt), log, fb, now, tuning, skips);
+        expect(s.nextNudgeAt === null || s.nextNudgeAt >= now).toBe(true);
+        expect(s.shouldNudge).toBe(s.nextNudgeAt === now);
+        if (s.nextNudgeAt === null) expect(['none', 'done', 'quiet']).toContain(s.status);
+        else expect(s.feedback.pendingNudgeAt).toBe(s.nextNudgeAt);
+        expect(s.isDue).toBe(s.dueScore >= 1);
+        const problems: string[] = [];
+        walk(s, 'schedule', problems);
+        expect(problems).toEqual([]);
+        expect(JSON.parse(JSON.stringify(s))).toEqual(s);
+      }),
+      { numRuns: 400 },
+    );
+  });
+
+  it('then for feedback with no pending nudge, shouldNudge never flips back and dueScore never falls as now advances', () => {
+    fc.assert(
+      fc.property(arbRichLog, arbSeed, arbDue, arbRichFeedback, arbSkips, arbTuning, arbNow, (log, seed, dueAt, fb0, skips, tuning, start) => {
+        const { pendingNudgeAt: _p, ...fb } = fb0;
+        const task = makeTask(seed, dueAt);
+        let seen = false;
+        let prev = -1;
+        for (let i = 0; i < 15; i++) {
+          const s = getSchedule(task, log, fb, start + i * d(2), tuning, skips);
+          if (seen) expect(s.shouldNudge).toBe(true);
+          seen = seen || s.shouldNudge;
+          expect(s.dueScore).toBeGreaterThanOrEqual(prev - 1e-9);
+          prev = s.dueScore;
+        }
+      }),
+      { numRuns: 200 },
     );
   });
 

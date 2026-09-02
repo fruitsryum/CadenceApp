@@ -170,6 +170,50 @@ function clamp(x: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, x));
 }
 
+/** Throws RangeError unless every tunable is finite and within its documented precondition (spec §2). */
+export function validateTuning(t: Tuning): void {
+  const req = (ok: boolean, what: string): void => {
+    if (!ok) throw new RangeError(`invalid tuning: ${what}`);
+  };
+  for (const [key, value] of Object.entries(t)) req(finite(value), `${key} must be a finite number`);
+  req(t.clusterMinMs > 0, 'clusterMinMs must be > 0');
+  req(t.clusterMaxMs >= t.clusterMinMs, 'clusterMaxMs must be >= clusterMinMs');
+  req(t.clusterFrac >= 0, 'clusterFrac must be >= 0');
+  req(Number.isInteger(t.maxGaps) && t.maxGaps >= 1, 'maxGaps must be an integer >= 1');
+  req(t.pseudoGaps >= 0, 'pseudoGaps must be >= 0');
+  req(t.defaultRelSpread >= 0, 'defaultRelSpread must be >= 0');
+  req(t.relSpreadFloor > 0, 'relSpreadFloor must be > 0');
+  req(t.relSpreadCeil >= t.relSpreadFloor, 'relSpreadCeil must be >= relSpreadFloor');
+  req(t.nudgeLatenessZ >= 0, 'nudgeLatenessZ must be >= 0');
+  req(t.stretchPerSnooze >= 0, 'stretchPerSnooze must be >= 0');
+  req(t.maxStretchFactor >= 1, 'maxStretchFactor must be >= 1');
+  req(t.minRenudgeMs > 0, 'minRenudgeMs must be > 0');
+  req(Number.isInteger(t.maxNudgesPerCycle) && t.maxNudgesPerCycle >= 1, 'maxNudgesPerCycle must be an integer >= 1');
+  req(t.suggestMin <= t.confidentMin, 'suggestMin must be <= confidentMin');
+}
+
+/** The defaults are known-good; anything else is validated on entry. */
+function checkedTuning(t: Tuning): Tuning {
+  if (t !== DEFAULT_TUNING) validateTuning(t);
+  return t;
+}
+
+/**
+ * Rebuild a FeedbackState from whatever was persisted: non-finite counters read
+ * as 0, non-finite optional instants read as absent, and no key is ever present
+ * with an undefined value. `keepPending` controls whether pendingNudgeAt survives.
+ */
+function cleanFeedback(fb: FeedbackState, keepPending: boolean): FeedbackState {
+  const out: FeedbackState = {
+    snoozesSinceCompletion: finite(fb.snoozesSinceCompletion) && fb.snoozesSinceCompletion > 0 ? fb.snoozesSinceCompletion : 0,
+    nudgesSinceCompletion: finite(fb.nudgesSinceCompletion) && fb.nudgesSinceCompletion > 0 ? fb.nudgesSinceCompletion : 0,
+  };
+  if (finite(fb.snoozedUntil)) out.snoozedUntil = fb.snoozedUntil;
+  if (finite(fb.lastNudgeAt)) out.lastNudgeAt = fb.lastNudgeAt;
+  if (keepPending && finite(fb.pendingNudgeAt)) out.pendingNudgeAt = fb.pendingNudgeAt;
+  return out;
+}
+
 /** Median (mean of the middle two for even n). Throws RangeError on empty input. */
 export function median(xs: readonly number[]): number {
   if (xs.length === 0) throw new RangeError('median of an empty array');
@@ -216,6 +260,7 @@ export function clusterCompletions(
   log: readonly CompletionInput[],
   tuning: Tuning = DEFAULT_TUNING,
 ): Session[] {
+  checkedTuning(tuning);
   const events = normalizeLog(log);
   if (events.length === 0) return [];
 
@@ -296,9 +341,10 @@ export function estimateCadence(
   tuning: Tuning = DEFAULT_TUNING,
   skips: readonly number[] = [],
 ): CadenceEstimate {
-  const T = tuning;
+  const T = checkedTuning(tuning);
   const seed = finite(seedIntervalMs) && seedIntervalMs > 0 ? seedIntervalMs : undefined;
-  const gaps = sessionGaps(sessions, skips.filter(finite), T);
+  const ordered = [...sessions].sort((a, b) => a.endAt - b.endAt);
+  const gaps = sessionGaps(ordered, skips.filter(finite), T);
   const k = gaps.length;
   const s = seed !== undefined ? T.pseudoGaps * Math.max(0, 1 - k / T.maxGaps) : 0;
 
@@ -342,18 +388,17 @@ export function estimateCadence(
 // Feedback
 
 function withoutPending(fb: FeedbackState): FeedbackState {
-  if (fb.pendingNudgeAt === undefined) return { ...fb };
-  const { pendingNudgeAt: _dropped, ...rest } = fb;
-  return rest;
+  return cleanFeedback(fb, false);
 }
 
 /** Fold a delivered pending nudge into the counters (spec §4.6). Idempotent. */
 export function settleFeedback(feedback: FeedbackState, now: number): FeedbackState {
-  const pending = feedback.pendingNudgeAt;
-  if (!finite(pending) || pending > now) return feedback;
-  const settled: FeedbackState = withoutPending(feedback);
+  const fb = cleanFeedback(feedback, true);
+  const pending = fb.pendingNudgeAt;
+  if (pending === undefined || pending > now) return fb;
+  const settled = cleanFeedback(fb, false);
   settled.lastNudgeAt = pending;
-  settled.nudgesSinceCompletion = feedback.nudgesSinceCompletion + 1;
+  settled.nudgesSinceCompletion = fb.nudgesSinceCompletion + 1;
   if (settled.snoozedUntil !== undefined && settled.snoozedUntil <= pending) {
     delete settled.snoozedUntil;
   }
@@ -442,15 +487,16 @@ export function getSchedule(
   tuning: Tuning = DEFAULT_TUNING,
   skips: readonly number[] = [],
 ): Schedule {
-  const T = tuning;
+  const T = checkedTuning(tuning);
   const fb = settleFeedback(feedback, now);
   const sessions = clusterCompletions(completions, T);
   const lastSession = sessions.length > 0 ? sessions[sessions.length - 1] : undefined;
   const dueAt = finite(task.dueAt) ? task.dueAt : undefined;
+  const createdAt = finite(task.createdAt) ? task.createdAt : undefined;
 
   // One-off: dueAt takes precedence over everything; any completion means done.
   if (dueAt !== undefined) {
-    const anchorAt = lastSession !== undefined ? lastSession.endAt : task.createdAt;
+    const anchorAt = lastSession !== undefined ? lastSession.endAt : (createdAt ?? dueAt);
     if (lastSession !== undefined) {
       return {
         estimate: { ...ONE_OFF_ESTIMATE },
@@ -492,7 +538,10 @@ export function getSchedule(
   const estimate = estimateCadence(sessions, task.seedIntervalMs, T, validSkips);
   const stretchFactor = stretchFor(fb, T);
 
-  if (estimate.kind === 'none' || estimate.intervalMs === null || estimate.relSpread === null) {
+  let anchor: number | undefined = lastSession !== undefined ? lastSession.endAt : createdAt;
+  for (const s of validSkips) if (anchor === undefined || s > anchor) anchor = s;
+
+  if (estimate.kind === 'none' || estimate.intervalMs === null || estimate.relSpread === null || anchor === undefined) {
     return {
       estimate,
       status: 'none',
@@ -510,17 +559,24 @@ export function getSchedule(
     };
   }
 
-  let anchorAt = lastSession !== undefined ? lastSession.endAt : task.createdAt;
-  for (const s of validSkips) if (s > anchorAt) anchorAt = s;
-
+  const anchorAt = anchor;
   const effectiveIntervalMs = estimate.intervalMs * stretchFactor;
   const effectiveToleranceMs = estimate.relSpread * effectiveIntervalMs;
   const expectedDueAt = anchorAt + effectiveIntervalMs;
   const idealNudgeAt = expectedDueAt + T.nudgeLatenessZ * effectiveToleranceMs;
-  const dueScore =
-    now <= expectedDueAt
-      ? Math.max(0, (0.5 * (now - anchorAt)) / effectiveIntervalMs)
-      : 0.5 + (0.5 * (now - expectedDueAt)) / (T.nudgeLatenessZ * effectiveToleranceMs);
+  // A ramp shorter than a millisecond is meaningless at ms resolution and would
+  // overflow the score, so degenerate tuning (nudgeLatenessZ ~ 0) uses the
+  // fallback: the nudge point is expected-due itself, the score is exactly 1
+  // there and keeps rising at the one-off ramp's rate.
+  const rampMs = idealNudgeAt - expectedDueAt >= 1 ? idealNudgeAt - expectedDueAt : 0;
+  let dueScore: number;
+  if (now < expectedDueAt || (now === expectedDueAt && rampMs > 0)) {
+    dueScore = Math.max(0, (0.5 * (now - anchorAt)) / effectiveIntervalMs);
+  } else if (rampMs > 0) {
+    dueScore = 0.5 + (0.5 * (now - expectedDueAt)) / rampMs;
+  } else {
+    dueScore = 1 + (now - expectedDueAt) / T.minRenudgeMs;
+  }
   const spacingMs = Math.max(T.minRenudgeMs, effectiveToleranceMs);
   const next = resolveNextNudge(fb, idealNudgeAt, spacingMs, now, T);
 
@@ -563,6 +619,6 @@ export function appendCompletion(
   tuning: Tuning = DEFAULT_TUNING,
 ): CompletionEvent[] {
   const all = normalizeLog([...completions, event]);
-  const max = maxStoredCompletions(tuning);
+  const max = maxStoredCompletions(checkedTuning(tuning));
   return all.length > max ? all.slice(all.length - max) : all;
 }

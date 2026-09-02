@@ -57,7 +57,12 @@ describe('given an overdue weekly task that the user snoozes', () => {
 
   it('when snoozed for 3 days, then the feedback records the snooze and drops any pending nudge', () => {
     const fb = applyNudgeAction({ ...INITIAL_FEEDBACK, pendingNudgeAt: now + d(2) }, 'snooze', now, d(3));
-    expect(fb).toEqual({ snoozesSinceCompletion: 1, nudgesSinceCompletion: 0, snoozedUntil: now + d(3) });
+    expect(fb).toStrictEqual({ snoozesSinceCompletion: 1, nudgesSinceCompletion: 0, snoozedUntil: now + d(3) });
+  });
+
+  it('when the snooze arrives after a nudge already fired, then that nudge is settled first', () => {
+    const fb = applyNudgeAction({ ...INITIAL_FEEDBACK, pendingNudgeAt: now - d(1) }, 'snooze', now, d(1));
+    expect(fb).toStrictEqual({ snoozesSinceCompletion: 1, nudgesSinceCompletion: 1, lastNudgeAt: now - d(1), snoozedUntil: now + d(1) });
   });
 
   it('then the schedule waits for exactly the snooze and carries it as the pending nudge', () => {
@@ -104,7 +109,7 @@ describe('given a scheduled nudge waiting to be delivered', () => {
 
   it('when the time has passed, then it counts as delivered exactly once', () => {
     const once = settleFeedback(pending, fireAt);
-    expect(once).toEqual({ snoozesSinceCompletion: 0, nudgesSinceCompletion: 1, lastNudgeAt: fireAt });
+    expect(once).toStrictEqual({ snoozesSinceCompletion: 0, nudgesSinceCompletion: 1, lastNudgeAt: fireAt });
     expect(settleFeedback(once, fireAt)).toEqual(once);
     expect(settleFeedback(once, fireAt + d(5))).toEqual(once);
   });
@@ -120,11 +125,17 @@ describe('given a scheduled nudge waiting to be delivered', () => {
     expect(later.snoozedUntil).toBe(fireAt + d(1));
   });
 
-  it('when the pending time is not finite, then settlement ignores it', () => {
-    expect(settleFeedback({ ...INITIAL_FEEDBACK, pendingNudgeAt: Number.NaN }, fireAt)).toEqual({
-      ...INITIAL_FEEDBACK,
-      pendingNudgeAt: Number.NaN,
+  it('when the pending time is not finite, then it is dropped as absent and nothing is counted', () => {
+    expect(settleFeedback({ ...INITIAL_FEEDBACK, pendingNudgeAt: Number.NaN }, fireAt)).toStrictEqual({
+      snoozesSinceCompletion: 0,
+      nudgesSinceCompletion: 0,
     });
+  });
+
+  it('when a snooze ends after the delivery and settlement happens much later, then the snooze is still kept', () => {
+    // guards against comparing snoozedUntil to `now` instead of to the delivery instant
+    const later = settleFeedback({ ...pending, snoozesSinceCompletion: 1, snoozedUntil: fireAt + d(1) }, fireAt + d(2));
+    expect(later).toStrictEqual({ snoozesSinceCompletion: 1, nudgesSinceCompletion: 1, lastNudgeAt: fireAt, snoozedUntil: fireAt + d(1) });
   });
 
   it('then a settled feedback survives a JSON round-trip unchanged', () => {
@@ -248,11 +259,11 @@ describe('given a cycle full of snoozes and delivered nudges', () => {
   const now = lastWeekly + d(11);
 
   it('when the user taps Done, then feedback resets to the initial state', () => {
-    expect(applyNudgeAction(messy, 'done', now)).toEqual(INITIAL_FEEDBACK);
+    expect(applyNudgeAction(messy, 'done', now)).toStrictEqual({ snoozesSinceCompletion: 0, nudgesSinceCompletion: 0 });
   });
 
   it('when the user skips, then feedback also resets to the initial state', () => {
-    expect(applyNudgeAction(messy, 'skip', now)).toEqual(INITIAL_FEEDBACK);
+    expect(applyNudgeAction(messy, 'skip', now)).toStrictEqual({ snoozesSinceCompletion: 0, nudgesSinceCompletion: 0 });
   });
 
   it('when a completion is appended after Done, then the stretch is gone and the new gap is counted', () => {
@@ -268,13 +279,55 @@ describe('given a cycle full of snoozes and delivered nudges', () => {
 
   it('when any action is applied, then a pending nudge in the future is dropped and one in the past is settled first', () => {
     const future: FeedbackState = { ...INITIAL_FEEDBACK, pendingNudgeAt: now + d(1) };
-    expect(applyNudgeAction(future, 'dismiss', now)).toEqual({ snoozesSinceCompletion: 1, nudgesSinceCompletion: 0 });
+    expect(applyNudgeAction(future, 'dismiss', now)).toStrictEqual({ snoozesSinceCompletion: 1, nudgesSinceCompletion: 0 });
     const past: FeedbackState = { ...INITIAL_FEEDBACK, pendingNudgeAt: now - d(1) };
-    expect(applyNudgeAction(past, 'dismiss', now)).toEqual({
+    expect(applyNudgeAction(past, 'dismiss', now)).toStrictEqual({
       snoozesSinceCompletion: 1,
       nudgesSinceCompletion: 1,
       lastNudgeAt: now - d(1),
     });
+  });
+});
+
+describe('given the stretch is in force', () => {
+  const now = lastWeekly + d(9);
+
+  it('when a weekly task has three dismissals, then the nudge point and the re-nudge spacing both use the stretched tolerance', () => {
+    const fb = dismissN(3, now);
+    const s = getSchedule(weeklyTask, weeklyLog, fb, now);
+    // interval 7 x 1.45 = 10.15 d; tolerance 0.1 x 10.15 = 1.015 d; nudge at 10.15 + 0.5 x 1.015 = 10.6575 d
+    expect((s.idealNudgeAt! - s.anchorAt!) / DAY).toBeCloseTo(10.6575, 6);
+    const ideal = s.idealNudgeAt!;
+    const after = getSchedule(weeklyTask, weeklyLog, { ...fb, pendingNudgeAt: ideal }, ideal + h(1));
+    expect((after.nextNudgeAt! - ideal) / DAY).toBeCloseTo(1.015, 6); // spacing = max(1 d, 1.015 d)
+  });
+
+  it('when the irregular task has three dismissals, then the tolerance scales with it (3.7961 d) and so does the spacing', () => {
+    const fb = dismissN(3, t0 + d(30));
+    const s = getSchedule(irregularTask, irregularLog, fb, t0 + d(30));
+    expect(s.effectiveToleranceMs! / DAY).toBeCloseTo(2.618 * 1.45, 5);
+    expect((s.idealNudgeAt! - s.anchorAt!) / DAY).toBeCloseTo(5 * 1.45 + 0.5 * 2.618 * 1.45, 5);
+    const ideal = s.idealNudgeAt!;
+    const after = getSchedule(irregularTask, irregularLog, { ...fb, pendingNudgeAt: ideal }, ideal + h(1));
+    expect((after.nextNudgeAt! - ideal) / DAY).toBeCloseTo(2.618 * 1.45, 5);
+  });
+});
+
+describe('given feedback on branches that schedule nothing', () => {
+  it('when a task has nothing to go on, then its feedback passes through settled and untouched', () => {
+    const fb: FeedbackState = { snoozesSinceCompletion: 2, nudgesSinceCompletion: 3, lastNudgeAt: t0 };
+    const s = getSchedule({ id: 'n', createdAt: t0 }, [], fb, t0 + d(1));
+    expect(s.status).toBe('none');
+    expect(s.feedback).toStrictEqual(fb);
+  });
+
+  it('when a one-off is done, then a nudge that fired before the completion is still settled and the anchor is the completion', () => {
+    const task: TaskSpec = { id: 'o', createdAt: t0, dueAt: t0 + d(3) };
+    const fb: FeedbackState = { snoozesSinceCompletion: 2, nudgesSinceCompletion: 3, lastNudgeAt: t0, pendingNudgeAt: t0 + d(3) };
+    const s = getSchedule(task, [t0 + d(4)], fb, t0 + d(5));
+    expect(s.status).toBe('done');
+    expect(s.anchorAt).toBe(t0 + d(4));
+    expect(s.feedback).toStrictEqual({ snoozesSinceCompletion: 2, nudgesSinceCompletion: 4, lastNudgeAt: t0 + d(3) });
   });
 });
 

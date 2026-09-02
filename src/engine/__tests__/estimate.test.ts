@@ -325,6 +325,7 @@ describe('given a skip that spans a gap', () => {
     expect(est.intervalMs).toBe(d(7));
     expect(est.relSpread).toBeCloseTo(T.relSpreadFloor, 12);
     expect(est.confidence).toBeCloseTo(confidenceOf(6, T.relSpreadFloor), 12);
+    expect(est.confidence).toBeCloseTo(0.7125, 6); // 6/8 x 0.95
   });
 
   it('when a skip lands outside every gap, then nothing changes', () => {

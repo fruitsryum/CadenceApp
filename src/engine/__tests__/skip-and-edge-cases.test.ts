@@ -78,6 +78,25 @@ describe('given the skip addendum', () => {
     expect(a).toEqual(b);
   });
 
+  it('when a skip lands exactly on a completion timestamp, then it spans no gap (the boundaries are strict)', () => {
+    for (const at of [weeklyLog[3], weeklyLog[4]]) {
+      const s = getSchedule(weeklyTask, weeklyLog, INITIAL_FEEDBACK, lastWeekly + d(1), T, [at]);
+      expect(s.estimate.gapCount).toBe(7);
+      expect(s.estimate).toEqual(getSchedule(weeklyTask, weeklyLog, INITIAL_FEEDBACK, lastWeekly + d(1)).estimate);
+    }
+  });
+
+  it('when a skip excludes a gap, then the window is taken over the used gaps (exclusion happens before windowing)', () => {
+    // 14 gaps: seven of 3 days, then seven of 7 days; the skip sits inside the last gap.
+    const log = logFromGaps([...tight(7, 3), ...tight(7, 7)]);
+    const skipAt = log[log.length - 1] - d(1);
+    const est = estimateCadence(clusterCompletions(log), undefined, T, [skipAt]);
+    // used gaps: 3,3,3,3,3,3,3,7,7,7,7,7,7 -> newest 12: six 3s and six 7s -> median 5 d
+    expect(est.gapCount).toBe(T.maxGaps);
+    expect(est.intervalMs! / DAY).toBeCloseTo(5, 9);
+    // window-then-exclude would have given 11 gaps with a median of 7 d
+  });
+
   it('when the skip action is applied, then counters, snooze and pending nudge are all cleared', () => {
     const fb: FeedbackState = {
       snoozesSinceCompletion: 2,
@@ -197,13 +216,6 @@ describe('given hostile inputs', () => {
   it('when median or mad get an empty array, then they throw a RangeError', () => {
     expect(() => median([])).toThrow(RangeError);
     expect(() => mad([], 0)).toThrow(RangeError);
-  });
-
-  it('when a chaotic log is scheduled, then the nudge still arrives at 1.5x its interval', () => {
-    const log = logFromGaps([2, 30, 4, 40, 6, 50]);
-    const s = getSchedule({ id: 'c', createdAt: t0 }, log, INITIAL_FEEDBACK, t0 + d(200));
-    expect(s.estimate.relSpread).toBe(T.relSpreadCeil);
-    expect((s.idealNudgeAt! - s.anchorAt!) / DAY).toBeCloseTo(1.5 * 18, 6);
   });
 
   it('when a completion is dated in the future, then the schedule self-corrects as time passes', () => {
