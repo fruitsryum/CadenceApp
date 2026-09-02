@@ -1,8 +1,8 @@
 # Cadence — review and answer sheet
 
-**How to use this file:** type your answers under each item (replace the `>` line), save it, and at the start of your next session tell Claude: **"Read docs/REVIEW.md and pick up where we left off."** Claude will read your answers, update the design, and continue.
+**How to use this file:** type your answers under each item (replace the `>` line), save it, and at the start of your next session tell Claude: **"Read .claude/docs/REVIEW.md and pick up where we left off."** Claude will read your answers, update the design, and continue.
 
-**Where things stand (1 Sept 2026):** the design is done and every decision D1–D9 is taken (all as recommended). The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (share it with your brother from the page's share menu). The engine spec is at `docs/engine-spec.md`. Nothing is implemented yet; the next build step is **v0: the engine, test-first from the spec.**
+**Where things stand (1 Sept 2026):** the design is done and every decision D1–D9 is taken (all as recommended). The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (share it with your brother from the page's share menu). The engine spec is at `.claude/docs/engine-spec.md`. Nothing is implemented yet; the next build step is **v0: the engine, test-first from the spec.**
 
 ---
 
@@ -14,7 +14,7 @@
 - [ ] 4. **Add your feature ideas in section C.**
 - [ ] 5. **Pick a direction in section D** (keeping the list from feeling overwhelming).
 - [ ] 6. **Read section E** (the comparison with the Gemini conversation and the real market). Install **SinceWhen** and **CycleTap** from the App Store, use them for a few days, and note what they get wrong.
-- [ ] 7. **Skim `docs/GUIDELINES.md`** (the principles and conventions Claude follows every session) and edit anything you disagree with; it is yours to change.
+- [ ] 7. **Skim `.claude/docs/GUIDELINES.md`** (the principles and conventions Claude follows every session) and edit anything you disagree with; it is yours to change.
 - [ ] 8. When ready, tell Claude **"go"** to start v0 (engine + tests). Nothing in v0 depends on the answers above.
 
 ---
@@ -194,7 +194,7 @@ Your reactions, disagreements, or "install these two apps and report back" notes
 
 ## F. When you come back — what to tell Claude
 
-1. "Read docs/REVIEW.md and pick up where we left off."
+1. "Read .claude/docs/REVIEW.md and pick up where we left off."
 2. If you installed GitHub CLI: "create the GitHub repo."
-3. To start building: "go" — Claude starts v0 (the engine, test-first from `docs/engine-spec.md`, including the skip-event addendum), then the data layer, then screens.
+3. To start building: "go" — Claude starts v0 (the engine, test-first from `.claude/docs/engine-spec.md`, including the skip-event addendum), then the data layer, then screens.
 4. To change the design first: say what, and Claude updates the brief and this file.

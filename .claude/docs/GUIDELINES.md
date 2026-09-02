@@ -1,6 +1,6 @@
 # Guidelines
 
-How this app gets built. Loaded into every Claude session via `.claude/CLAUDE.md`. Principles change rarely; status and next steps live in `docs/REVIEW.md` and `.claude/CLAUDE.md` instead.
+How this app gets built. Loaded into every Claude session via `.claude/CLAUDE.md`. Principles change rarely; status and next steps live in `.claude/docs/REVIEW.md` and `.claude/CLAUDE.md` instead.
 
 ## 1. Product principles
 
@@ -18,7 +18,7 @@ How this app gets built. Loaded into every Claude session via `.claude/CLAUDE.md
 
 ## 2. Engineering conventions
 
-- **The engine is pure.** `src/engine/` never calls `Date.now`, `Math.random`, or `new Date`; every time-dependent function takes `now`. Deterministic, no mutation of inputs, JSON-safe outputs. Built test-first from `docs/engine-spec.md` (including the skip addendum); the spec's numbers are pinned by tests computed from `DEFAULT_TUNING`, not hard-coded.
+- **The engine is pure.** `src/engine/` never calls `Date.now`, `Math.random`, or `new Date`; every time-dependent function takes `now`. Deterministic, no mutation of inputs, JSON-safe outputs. Built test-first from `.claude/docs/engine-spec.md` (including the skip addendum); the spec's numbers are pinned by tests computed from `DEFAULT_TUNING`, not hard-coded.
 - **One clock.** `src/services/clock.ts` is the only file that reads the system time. The scheduler reads it once per run. Dev builds carry a time-travel offset.
 - **The log is the truth.** Completion and nudge-event tables are append-only. Deletion and undo are tombstones. No row is ever physically deleted. Engine output is recomputed, never cached; the only persisted derived state is what was handed to the OS (`nudge_registrations`).
 - **Ids and rows.** UUID v7 generated from the clock; `device_id` on every user-data row; `updated_at` on tasks; absolute times everywhere (no "for N ms").
@@ -28,14 +28,14 @@ How this app gets built. Loaded into every Claude session via `.claude/CLAUDE.md
 - **Notifications.** Local only. Deterministic identifiers. Done opens the app in v1; Not yet and Snooze are background actions. Never request exact alarms. Never the time-sensitive entitlement (free signing cannot grant it).
 - **Copy.** All user-facing strings live in `src/copy/`, keyed by tier and situation, so the adaptive copy table in the brief is the code. Cadence is never "I".
 - **Tests.** Jest via `npm test`. Engine: the spec's scenarios plus property tests (due score monotone in time, next nudge never in the past, one outlier moves a weekly estimate under 1%, order-independence). Repositories: real SQLite in Node against fresh migrations. Scheduler: fake clock, fake ids, fake notification port.
-- **Repo hygiene.** LF line endings (`.gitattributes`). Generated `ios/` and `android/` are never committed; every native tweak is a config plugin. Expo SDK 57: read the versioned docs (see `AGENTS.md`) before writing platform code. Commits are authored as Carol (repo-local git config); nothing is pushed without a remote she set up.
+- **Repo hygiene.** LF line endings (`.gitattributes`). Generated `ios/` and `android/` are never committed; every native tweak is a config plugin. Expo SDK 57: read the versioned docs (see `.claude/AGENTS.md`) before writing platform code. Commits are authored as Carol (repo-local git config); nothing is pushed without a remote she set up.
 - **Name.** The working title is not final and collides on the App Store. Don't bake it into user-facing copy or the bundle identifier until Carol picks a name.
 
 ## 3. Working with Carol
 
 - **Ask at forks, with a recommendation.** When there is a real product choice or an opportunity she might not have seen, ask; put the recommended option first. Batch questions (at most four at a time) rather than trickling them.
-- **Record decisions, don't reopen them.** Decisions live in the design brief and `docs/REVIEW.md`. If something already decided seems wrong, say why once and let her decide.
-- **Keep the brief in sync.** When the design changes, update the published brief and `docs/REVIEW.md` in the same session.
-- **Start of session:** read `docs/REVIEW.md` for her answers and the checklist, then `.claude/CLAUDE.md` for status, then continue from "next step."
+- **Record decisions, don't reopen them.** Decisions live in the design brief and `.claude/docs/REVIEW.md`. If something already decided seems wrong, say why once and let her decide.
+- **Keep the brief in sync.** When the design changes, update the published brief and `.claude/docs/REVIEW.md` in the same session.
+- **Start of session:** read `.claude/docs/REVIEW.md` for her answers and the checklist, then `.claude/CLAUDE.md` for status, then continue from "next step."
 - **Offer feature ideas** when they arise, tiered (v1 / v2 / later / reject) with a one-line why.
 - **Report honestly.** If tests fail, say so with the output. If something was skipped, say that. If a claim (market, platform, pricing) is unverified, label it.

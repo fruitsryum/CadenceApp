@@ -28,7 +28,7 @@ own completion log:
 
 The engine ("Tempo") lives in `src/engine/` as pure TypeScript — no I/O, no
 dates read from the system clock — and is exhaustively unit tested. The full
-specification, formulas and test plan are in [docs/engine-spec.md](docs/engine-spec.md).
+specification, formulas and test plan are in [.claude/docs/engine-spec.md](.claude/docs/engine-spec.md).
 
 ## Stack
 
