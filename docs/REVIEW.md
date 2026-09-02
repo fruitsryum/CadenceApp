@@ -14,7 +14,8 @@
 - [ ] 4. **Add your feature ideas in section C.**
 - [ ] 5. **Pick a direction in section D** (keeping the list from feeling overwhelming).
 - [ ] 6. **Read section E** (the comparison with the Gemini conversation and the real market). Install **SinceWhen** and **CycleTap** from the App Store, use them for a few days, and note what they get wrong.
-- [ ] 7. When ready, tell Claude **"go"** to start v0 (engine + tests). Nothing in v0 depends on the answers above.
+- [ ] 7. **Skim `docs/GUIDELINES.md`** (the principles and conventions Claude follows every session) and edit anything you disagree with; it is yours to change.
+- [ ] 8. When ready, tell Claude **"go"** to start v0 (engine + tests). Nothing in v0 depends on the answers above.
 
 ---
 
