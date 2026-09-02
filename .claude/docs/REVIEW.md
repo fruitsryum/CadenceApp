@@ -2,7 +2,7 @@
 
 **How to use this file:** type your answers under each item (replace the `>` line), save it, and at the start of your next session tell Claude: **"Read .claude/docs/REVIEW.md and pick up where we left off."** Claude will read your answers, update the design, and continue.
 
-**Where things stand (1 Sept 2026):** the design is done and every decision D1–D9 is taken (all as recommended). The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (share it with your brother from the page's share menu). The engine spec is at `.claude/docs/engine-spec.md`. Nothing is implemented yet; the next build step is **v0: the engine, test-first from the spec.**
+**Where things stand (1 Sept 2026):** the design is done and every decision D1–D9 is taken (all as recommended). The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (share it with your brother from the page's share menu). The engine spec is at `.claude/docs/engine-spec.md`. **v0 is done (2 Sept):** the engine is implemented and 254 tests pass (`npm test`). The next build step is **v1: the data layer and scheduler, then screens.**
 
 ---
 
