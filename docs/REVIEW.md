@@ -131,7 +131,7 @@ If two tasks are really the same chore, each one sees only half the completions 
 Recommendation: 1 and 2 together, both small. The template library gets an alias list per entry (your brother can own that too).
 
 Your pick and notes (e.g. should the suggestion be automatic or only on request?):
->
+> **Decided 1 Sept (in chat):** automatic, but as a quiet inline hint under the name field ("Looks like *Wash and fold clothes* — tap to use it"): at most one suggestion, never a dialog, Save works regardless. Merge lives in Edit. Alias lists are authored data shipped with the template library (brother's deliverable) plus plain word matching; no AI at runtime.
 
 ---
 
