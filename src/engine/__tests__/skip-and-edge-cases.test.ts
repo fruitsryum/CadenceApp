@@ -99,7 +99,7 @@ describe('given the skip addendum', () => {
 
   it('when the skip action is applied, then counters, snooze and pending nudge are all cleared', () => {
     const fb: FeedbackState = {
-      snoozesSinceCompletion: 2,
+      notYetSinceCompletion: 2,
       nudgesSinceCompletion: 3,
       snoozedUntil: t0 + d(1),
       lastNudgeAt: t0,
@@ -126,7 +126,7 @@ describe('given tuning overrides, frozen inputs and JSON round-trips (spec test 
     const now = lastWeekly + d(8);
     const run = () => getSchedule(task, log, fb, now, tuning, skips);
     expect(run).not.toThrow();
-    expect(() => applyNudgeAction(fb, 'dismiss', now)).not.toThrow();
+    expect(() => applyNudgeAction(fb, 'notYet', now)).not.toThrow();
     expect(run()).toEqual(getSchedule(task, weeklyLog, { ...fb }, now, { ...T }, [...skips]));
   });
 
@@ -166,13 +166,13 @@ function walk(value: unknown, pathSoFar: string, problems: string[]): void {
 }
 
 describe('given JSON safety of the whole Schedule', () => {
-  const cases: Array<[string, Schedule]> = [
+  const cases: [string, Schedule][] = [
     ['recurring', getSchedule(weeklyTask, weeklyLog, INITIAL_FEEDBACK, lastWeekly + d(8))],
     ['seed-only', getSchedule({ id: 's', createdAt: t0, seedIntervalMs: d(7) }, [], INITIAL_FEEDBACK, t0 + d(1))],
     ['none', getSchedule({ id: 'n', createdAt: t0 }, [], INITIAL_FEEDBACK, t0 + d(1))],
     ['one-off', getSchedule({ id: 'o', createdAt: t0, dueAt: t0 + d(3) }, [], INITIAL_FEEDBACK, t0 + d(1))],
     ['one-off done', getSchedule({ id: 'o', createdAt: t0, dueAt: t0 + d(3) }, [t0 + d(2)], INITIAL_FEEDBACK, t0 + d(4))],
-    ['quiet', getSchedule(weeklyTask, weeklyLog, { snoozesSinceCompletion: 0, nudgesSinceCompletion: 5, lastNudgeAt: lastWeekly + d(20) }, lastWeekly + d(21))],
+    ['quiet', getSchedule(weeklyTask, weeklyLog, { notYetSinceCompletion: 0, nudgesSinceCompletion: 5, lastNudgeAt: lastWeekly + d(20) }, lastWeekly + d(21))],
   ];
   for (const [name, s] of cases) {
     it(`when the ${name} schedule is stringified and parsed, then it is identical and holds no undefined, NaN or Infinity`, () => {
@@ -206,7 +206,7 @@ describe('given hostile inputs', () => {
 
   it('when a one-off with a pending snooze is completed, then it is done', () => {
     const task: TaskSpec = { id: 'o', createdAt: t0, dueAt: t0 + d(3) };
-    const fb: FeedbackState = { snoozesSinceCompletion: 1, nudgesSinceCompletion: 1, snoozedUntil: t0 + d(5), pendingNudgeAt: t0 + d(5) };
+    const fb: FeedbackState = { notYetSinceCompletion: 1, nudgesSinceCompletion: 1, snoozedUntil: t0 + d(5), pendingNudgeAt: t0 + d(5) };
     const s = getSchedule(task, [t0 + d(4)], fb, t0 + d(4) + HOUR);
     expect(s.status).toBe('done');
     expect(s.nextNudgeAt).toBeNull();
@@ -225,5 +225,21 @@ describe('given hostile inputs', () => {
     expect(early.dueScore).toBe(0);
     const later = getSchedule(task, [now + d(2)], INITIAL_FEEDBACK, now + d(2) + d(7));
     expect(later.dueScore).toBeCloseTo(0.5, 12);
+  });
+});
+
+describe('given a skip near a credited completion (added 3 Sept)', () => {
+  const credited = [...weeklyLog, { at: lastWeekly + d(12), creditAt: lastWeekly + d(7) }];
+
+  it('when the skip falls after the next session\'s credit instant, then that gap is kept', () => {
+    const est = estimateCadence(clusterCompletions(credited), undefined, T, [lastWeekly + d(9)]);
+    expect(est.gapCount).toBe(8);
+    expect(est.intervalMs).toBe(d(7));
+  });
+
+  it('when the skip falls between the previous end and the next credit instant, then that gap is dropped', () => {
+    const est = estimateCadence(clusterCompletions(credited), undefined, T, [lastWeekly + d(5)]);
+    expect(est.gapCount).toBe(7);
+    expect(est.intervalMs).toBe(d(7));
   });
 });

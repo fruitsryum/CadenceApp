@@ -62,6 +62,9 @@ class World {
   snooze(at: number, forMs: number): void {
     this.fb = applyNudgeAction(this.fb, 'snooze', at, forMs);
   }
+  notYet(at: number): void {
+    this.fb = applyNudgeAction(this.fb, 'notYet', at);
+  }
   skip(at: number): void {
     this.skips = [...this.skips, at];
     this.fb = applyNudgeAction(this.fb, 'skip', at);
@@ -107,13 +110,16 @@ describe('given a user who says "not yet" to every first nudge, then completes f
   it('when 7 cycles pass, then the estimate has learned the stretched gap of 5.75 days; after 14, 6.6125 days; then it holds', () => {
     const w = new World({ id: 'plants', createdAt: t0 - d(1) }, logFromGaps(tight(12, 5)));
     let now = w.lastAt() + h(1);
-    const cycle = (snoozeFirst: boolean) => {
+    const cycle = (notYetFirst: boolean) => {
       const s = w.open(now);
       const ideal = s.nextNudgeAt!;
-      if (snoozeFirst) {
-        w.snooze(ideal, d(2)); // the nudge fired; the user asks for 2 more days
+      if (notYetFirst) {
+        w.notYet(ideal); // the nudge fired; the user says "not yet" (the fired nudge is settled: N = 1)
         const re = w.open(ideal + h(1));
-        expect(re.nextNudgeAt).toBe(ideal + d(2));
+        // the re-nudge is the later of the stretched nudge point and the back-off floor (fired + one spacing)
+        const spacing = Math.max(T.minRenudgeMs, re.effectiveToleranceMs!);
+        expect(re.stretchFactor).toBeCloseTo(1 + T.stretchPerNotYet, 12);
+        expect(re.nextNudgeAt).toBe(Math.max(re.idealNudgeAt!, ideal + spacing));
         const at = re.nextNudgeAt!;
         const expectedDue = w.peek(at).expectedDueAt!;
         const ev = w.doneFromNudge(at);
@@ -132,6 +138,27 @@ describe('given a user who says "not yet" to every first nudge, then completes f
     expect(w.intervalDays(now)).toBeCloseTo(6.6125, 9);
     for (let i = 0; i < 5; i++) cycle(false);
     expect(w.intervalDays(now)).toBeCloseTo(6.6125, 9);
+  });
+});
+
+describe('given a user who snoozes every first nudge by a day, then completes from the snoozed nudge', () => {
+  it('when 24 cycles pass, then the estimate stays at exactly 7 days: a snooze is "yes, but not now" and teaches nothing (spec test 33)', () => {
+    const w = new World({ id: 'laundry', createdAt: t0 - d(1) }, logFromGaps(tight(12, 7)));
+    let now = w.lastAt() + h(1);
+    for (let cycle = 0; cycle < 24; cycle++) {
+      const anchor = w.lastAt();
+      const s = w.open(now);
+      const ideal = s.nextNudgeAt!;
+      w.snooze(ideal, d(1)); // the nudge fired; "yes, but not now"
+      const re = w.open(ideal + h(1));
+      expect(re.stretchFactor).toBe(1);
+      expect(re.nextNudgeAt).toBe(ideal + d(1));
+      const at = re.nextNudgeAt!;
+      const ev = w.doneFromNudge(at);
+      expect(ev.creditAt).toBe(anchor + d(7));
+      now = at + h(1);
+      expect(w.intervalDays(now)).toBeCloseTo(7, 9);
+    }
   });
 });
 
@@ -173,8 +200,8 @@ describe('given completionFromNudge', () => {
     const plain = completionFromNudge(task, log, INITIAL_FEEDBACK, last + d(8));
     expect(plain).toEqual({ at: last + d(8), creditAt: last + d(7) });
     let fb: FeedbackState = INITIAL_FEEDBACK;
-    fb = applyNudgeAction(fb, 'dismiss', last + d(8));
-    fb = applyNudgeAction(fb, 'dismiss', last + d(9));
+    fb = applyNudgeAction(fb, 'notYet', last + d(8));
+    fb = applyNudgeAction(fb, 'notYet', last + d(9));
     const stretched = completionFromNudge(task, log, fb, last + d(10));
     expect(stretched.creditAt! / DAY).toBeCloseTo((last + 1.3 * d(7)) / DAY, 9);
   });

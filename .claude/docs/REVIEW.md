@@ -2,20 +2,27 @@
 
 **How to use this file:** type your answers under each item (replace the `>` line), save it, and at the start of your next session tell Claude: **"Read .claude/docs/REVIEW.md and pick up where we left off."** Claude will read your answers, update the design, and continue.
 
-**Where things stand (1 Sept 2026):** the design is done and every decision D1–D9 is taken (all as recommended). The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (share it with your brother from the page's share menu). The engine spec is at `.claude/docs/engine-spec.md`. **v0 is done (2 Sept):** the engine is implemented, adversarially reviewed against its spec, and 307 tests pass (`npm test`). The next build step is **v1: the data layer and scheduler, then screens.**
+**Where things stand (3 Sept 2026):** the design is done and decisions D1–D9, G1–G4 and D are taken. The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (republished 3 Sept with the reconciliation; share it with your brother from the page's share menu). The engine spec is at `.claude/docs/engine-spec.md`. **v0 is done:** the engine is implemented, adversarially reviewed twice, and **313 tests** pass with `npm run check` green. **A second whole-repo re-review ran on 3 Sept** (four lenses plus a verifier that reproduced 33 of 39 findings): no engine bug, spec and code agree, and the document contradictions it found were fixed the same day. **Three real issues need your decision** (I1 which completions count as "from a nudge", I2 weekend-laundry clustering, I6 the button labels) and ten smaller ones; all are in **section I** with recommendations. **Section J** answers your UX questions (how we will know people like it, which four screens to mock, tools, your part). Future ideas live in `.claude/docs/FUTURE.md`; security, watch-items and the snooze tripwire are in **section H**. **Nothing from 2–3 Sept is committed yet** (52 files). Still open: G5, B1 (the name), section I, section J. The next build step is **v1: the data layer and scheduler, then screens**, or the four-screen mockups first if you prefer.
+
+**Next, in order (about twenty minutes of your time):** (1) say **"commit"** (or commit yourself): 52 files of 2–3 Sept work are uncommitted; (2) GitHub: create the empty private repo named `CadenceApp` and paste Claude the URL, or install the GitHub CLI; rename the branch to `main` first (A1); (3) read **section I** and answer at least I1, I2 and I6 ("all as recommended" is enough); (4) answer G5 and B1 (the name; "brainstorm names" gets ten candidates with store and domain checks); (5) share the brief link with your brother; (6) read **section J** and say **"design the screens"** for the four-screen mockup canvas, or **"go"** to start v1's data layer, which does not depend on the mockups. Optional: "rerun the review" (H5).
 
 ---
 
 ## A. Things to do (checklist)
 
-- [ ] 1. **Get the code onto GitHub.** This PC has no GitHub CLI. Either install it from https://cli.github.com/ and run `gh auth login`, then tell Claude "create the GitHub repo" — or create an empty *private* repo named `CadenceApp` on github.com and paste Claude the URL. The MacBook can't build anything until there's a remote.
+- [ ] 1. **Get the code onto GitHub.** This PC has no GitHub CLI. Either install it from https://cli.github.com/ and run `gh auth login`, then tell Claude "create the GitHub repo" — or create an empty *private* repo named `CadenceApp` on github.com and paste Claude the URL. The MacBook can't build anything until there's a remote. Before the first push: `git branch -m master main`, push with `-u origin main`, and make `main` the GitHub default, so CI and the harness agree on one branch.
 - [ ] 2. **Share the design brief with your brother** (link above) and ask him to read "Objectives," "How it learns," and "Open questions."
 - [ ] 3. **Answer section B** (at least items 1–5; the rest can wait).
 - [ ] 4. **Add your feature ideas in section C.**
-- [ ] 5. **Pick a direction in section D** (keeping the list from feeling overwhelming).
+- [x] 5. ~~**Pick a direction in section D**~~ Decided 2 Sept (in chat): options 1 + 2 + 4 plus a "Next up" line.
 - [ ] 6. **Read section E** (the comparison with the Gemini conversation and the real market). Install **SinceWhen** and **CycleTap** from the App Store, use them for a few days, and note what they get wrong.
 - [ ] 7. **Skim `.claude/docs/GUIDELINES.md`** (the principles and conventions Claude follows every session) and edit anything you disagree with; it is yours to change.
-- [ ] 8. When ready, tell Claude **"go"** to start v0 (engine + tests). Nothing in v0 depends on the answers above.
+- [x] 8. ~~When ready, tell Claude **"go"** to start v0 (engine + tests).~~ Done 2 Sept.
+- [x] 9. ~~Answer G1–G4~~ Done 2 Sept (in chat), all as recommended and applied.
+- [ ] 10. **Answer G5 and B1** (the name; Claude can brainstorm and check collisions). Then tell Claude **"go"** to start v1: clock + ids + backtest harness, data layer, scheduler, screens. The data layer does not depend on B1; the first EAS build does.
+- [ ] 11. **Commit the 2–3 Sept work** (52 files): say "commit".
+- [ ] 12. **Read section I** (thirteen questions with recommendations) and answer at least I1, I2 and I6.
+- [ ] 13. **Read section J** and say "design the screens" when you want the four-screen canvas; tell Claude which tool you prefer if not Claude Design.
 
 ---
 
@@ -47,16 +54,16 @@
    >
 
 8. **Default check-in time 9:00 — right?** Should weekends nudge at all?
-   >
+   > *Reframed 3 Sept (I7): the better question is "when do you usually get to chores? Mornings / Evenings / Weekends".*
 
 9. **How many tasks do you each expect to keep?** 10 / 40 / 100+. Above ~40, the Tasks screen needs search.
    >
 
 10. **Should "Not yet" say out loud that it stretched the estimate** ("allowing 15% longer"), or keep that behind "Show the numbers"?
-    >
+    > *Recommended 3 Sept (I6): say it in time units ("waiting about 2 days longer"); percentages stay behind Show the numbers.*
 
 11. **"Done earlier" at day granularity** (stored at noon) — fine, or do you want "yesterday evening"?
-    >
+    > *Recommended 3 Sept: day granularity is fine; "Earlier today" is stored an hour before now, never in the future.*
 
 12. **Sub-daily tasks** (medication twice a day) are out of v1 because the session clustering makes them wrong. Any objection?
     >
@@ -114,14 +121,14 @@ The current design already keeps the inventory off the home screen: **Today** sh
 1. **Cap Today at three.** Today's "Now" section shows the top three by due score and an "and 5 more" expander. Mirrors the notification cap of three. *Recommended.*
 2. **Collapse "Coming up" to a count** ("Coming up · 4") instead of rows, so Today at rest is usually zero to three lines and "All caught up" is the normal state.
 3. **Hide recurring tasks from Today until they're due.** They only ever appear when nudging; the inventory is Tasks. (Already the design; listed so you can confirm.)
-4. **Tasks grouped by Area, collapsible.** Kitchen / Yard / Car / Me, each group collapsed with a count, recurring tasks inside sorted by next due. Areas are already in v1 after your decision.
+4. **Tasks grouped by Area, collapsible.** Kitchen / Yard / Car / Me, each group collapsed with a count, recurring tasks inside sorted by next nudge. Areas are already in v1 after your decision.
 5. **A "focus" toggle** that hides everything except what's due today, app-wide.
 6. **Something else** — describe it.
 
 Your pick and any notes:
->
+> **Decided 2 Sept (in chat, via G2): options 1 + 2 + 4 together,** plus one "Next up: plants, around Thursday" line under "All caught up" so the resting state never looks dead. Today's "Now" shows at most three rows (top by due score) and "and N more"; "Coming up" is a count that expands; Tasks is grouped by Area, each group collapsed with a count and sorted by next due. Option 3 stays as designed (recurring tasks appear on Today only when due).
 
-### D2. Duplicate tasks under different names ("do laundry" vs "wash and fold clothes")
+### D-dup. Duplicate tasks under different names (decided 1 Sept; "D2" is reserved for the brief's persistence decision) ("do laundry" vs "wash and fold clothes")
 
 If two tasks are really the same chore, each one sees only half the completions and learns a cadence about twice as long as the truth, and a Done on one leaves the other still nudging. So duplicates are not cosmetic; they corrupt the learning. Options:
 
@@ -138,7 +145,7 @@ Your pick and notes (e.g. should the suggestion be automatic or only on request?
 
 ## E. Comparison with the Gemini conversation (and the real market)
 
-Source: your Gemini chat in `.claude/review.md`, plus a live web sweep of about thirty apps and an adversarial pass that tried to knock down every "this is unique" claim. The verdict is more sobering than the Gemini chat alone would suggest, and you should read it before the first native build.
+Source: your Gemini chat in `.claude/docs/research/gemini-chat-2026-08.md`, plus a live web sweep of about thirty apps and an adversarial pass that tried to knock down every "this is unique" claim. The verdict is more sobering than the Gemini chat alone would suggest, and you should read it before the first native build.
 
 ### E1. What Gemini told you, in one paragraph
 
@@ -192,9 +199,200 @@ Your reactions, disagreements, or "install these two apps and report back" notes
 
 ---
 
+## G. Questions from the 2 Sept review
+
+The review found no engine bug (all 33 spec scenarios recompute correctly, 100% line and branch coverage, every hostile input handled) but it did find the forks below. Recommended option first. Answer here or in chat.
+
+### G1. What does Snooze teach the engine? (changes the engine)
+
+The brief's notification table says **Snooze = "yes, but not now"** (no lesson; just ask again) and **Not yet = "you're early"** (+15% stretch). The spec and the code stretch on *both*. Simulated: a person who snoozes one day every cycle and then completes from the snoozed nudge drifts a weekly estimate from 7 days to 8.05 after 7 cycles, 9.26 after 14 and 10.75 after 24. With a non-teaching snooze it stays at exactly 7.
+
+1. **Snooze does not teach; only Not yet does** (recommended: it is what the brief promises, and the snooze presets are "later today / tomorrow / this weekend", i.e. convenience, not evidence). Engine change: `'snooze'` stops incrementing `snoozesSinceCompletion`; spec §4.4/§4.8 and about ten tests change.
+2. **Keep the engine; change the brief.** Snooze counts as "not yet". Simpler code, but a habitual snoozer's estimate keeps growing.
+3. **Snooze teaches less** (say 5% instead of 15%). A second tunable; only if 1 feels too blunt after dogfood.
+
+> **Decided 2 Sept (in chat): option 1.** Applied the same day: `applyNudgeAction('snooze')` no longer touches the counter; the counter is now `notYetSinceCompletion`, the tunable `stretchPerNotYet`, and the action `'notYet'` (was `'dismiss'`, renamed so nobody wires it to a swiped-away notification). Spec §1, §4.4, §4.8, §4.9 and test 33 updated; the brief's engine section updated to match.
+
+### G2. Section D (keeping the list from feeling overwhelming) — still unanswered
+
+Recommended: **1 + 2 + 4 together.** Cap Today's "Now" at three rows with "and N more"; show "Coming up" as a count that expands; group Tasks by Area, collapsed with counts. Plus one line under "All caught up" ("Next up: plants, around Thursday") so the resting state does not look dead.
+
+> **Decided 2 Sept (in chat): 1 + 2 + 4 plus the "Next up" line.** Recorded under D and in the brief's Screens table.
+
+### G3. Which tier do these belong in? (the documents disagree)
+
+The roadmap puts the three-per-morning cap, the digest and the snooze picker in **v1.1**; decision D4, the Notifications section, the backlog table and GUIDELINES put the cap, digest and interval-relative snooze presets in **v1**.
+
+1. **All three in v1** (recommended: the cap is what makes "at most three reminders a day" true from the first build, and the snooze presets are one sheet).
+2. **Cap and digest in v1, snooze picker in v1.1** (a single "Snooze until next check-in" button in v1).
+3. **All three in v1.1** as the roadmap says; v1 ships without the cap (a trip could produce a burst).
+
+> **Decided 2 Sept (in chat): option 1, all three in v1.** The brief's roadmap now says so.
+
+### G4. May Claude do the tooling clean-up now, before the data layer?
+
+Type-check is red (TypeScript 6 no longer auto-includes `@types/*`, and the CSS imports have no declarations), lint has one error and 42 warnings, the LICENSE is Expo's, the app is still the "Welcome to Expo" template, and `.claude/review.md` was a raw chat transcript (moved to `docs/research/`). None of it changes product behaviour.
+
+1. **Yes, all of it** (recommended): fix `tsconfig` (`"types": ["jest", "node"]` + a CSS module declaration), add `typecheck`/`lint` scripts, fix or delete the template hook, fix the fast-check imports, delete the Explore tab and template assets/components, replace the LICENSE with yours, add `engines`, keep `theme.ts` and the themed components as the base.
+2. **Only the type-check and lint fixes**; leave the template screens until the real ones replace them.
+3. **Not yet**; do it inside the v1 work.
+
+> **Decided 2 Sept (in chat): option 1.** Done the same day: `tsconfig` types, `src/types/css.d.ts`, `typecheck` and `check` scripts, `engines`, the web colour-scheme hook rewritten, fast-check imported as a namespace, the Explore tab and every template component/asset/script deleted, placeholder Today and Tasks screens with native-tab icons, LICENSE replaced (no license granted yet; pick one before any public release).
+
+### G5. Smaller items (answer if you have an opinion)
+
+- **Backtest harness.** The brief lists "a backtest harness that replays any exported log" as a v0 exit criterion; it does not exist. Recommended: build it as the first piece of v1 (engine-only, ~2 h) because it is also the Stats screen's prediction-error metric. Alternative: move it to v1.1 explicitly.
+- **Name.** B1 is still empty. Recommended: Claude brainstorms 10 candidates with App Store and domain checks in the next session; the working title stays in `app.json` until then and must be replaced before the first EAS build (the `slug` and `scheme` are as sticky as the bundle id).
+- **Non-finite `now`.** The engine does not validate `now`; NaN propagates. Recommended: throw a `RangeError`, one line plus one test.
+- **Where the D7 ratings live.** The schema in the brief has no table for the dogfood "early / on time / late" ratings that the laundry-moment metric needs. Recommended: a `nudge_ratings` append-only table in migration 001.
+
+>
+
+---
+
+## H. Things to keep in view (from the 2 Sept review)
+
+### H1. Security and privacy, state on 2 Sept
+
+Nobody can promise zero issues, but the surface is small: no server, no accounts, no network calls, no analytics. Checked: no secrets in tracked files; keystores, certificates and env files are gitignored; `npm audit` reports 14 moderate findings, all transitive inside Expo's build tooling (`@expo/config-plugins` → `xcode` → `uuid`, and `expo-router` → `query-string` → `decode-uri-component`), whose only offered "fix" downgrades Expo by eleven major versions. **Do not run `npm audit fix --force`**; wait for SDK 57 patch releases. The standing rules (parameterized SQL, strict import validation, no deep links in v1, lock-screen previews, Android backup decision, deliberate diagnostics sharing, Dependabot, scrub personal details before anything public) are now in `GUIDELINES.md` §2 "Security and privacy".
+
+### H2. Snooze: the known failure mode and its tripwire
+
+Decision G1 (snooze teaches nothing) is right for v1. The one case it gets wrong: a person whose true rhythm is nine days, who snoozes two days every cycle and taps **Done on the snoozed notification**, teaches the engine nothing forever, because Done-from-a-nudge confirms the schedule (the recorded gap is 7 d every time). Mitigations in v1, both cheap: put **Not yet** first on the snoozed notification and in the snooze sheet, so the teaching path is the obvious one; and count, in the diagnostics export, nudge-driven completions that came from a snoozed nudge whose snooze was longer than a quarter of the task's interval. **Tripwire:** if that share passes a quarter of nudge-driven completions over 30 days, revisit with "long snoozes credit the completion at the snoozed time" (short snoozes must never do this, or the anti-ratchet guard is lost).
+
+### H3. Decisions to watch, not reopen
+
+- **D9 (no fixed schedules) is the likeliest to bite.** A weekly task done Tuesday morning gets its ideal nudge Tuesday afternoon, which the check-in slot snaps to Wednesday 9:00: useless for bins collected Tuesday. The planned outs are chore-day snapping (v1.1) and the lock-cadence flag; expect to add the flag during dogfood, and note which tasks asked for it.
+- **Android home-screen widget:** native code, Android only, one developer. Treat it as "v1 if time allows, otherwise v1.1"; it stays last in the build order.
+- Everything else (D1–D8, G1–G4, D) stands.
+
+### H4. Other things to consider before and during v1
+
+- **Time zones and travel** move the 9:00 check-in; the engine is epoch-only, the scheduler must resolve "next 9:00" in the phone's current zone at scheduling time.
+- **Android battery management** can delay inexact alarms by hours; acceptable at day granularity, but Samsung/Xiaomi may need the one-time exemption (B6).
+- **The phone is the only copy** until v2: export and import must exist before anyone relies on the app, and the export round-trip gets its own test.
+- **Free-signed iPhone builds stop opening after seven days** but keep their data; re-sign from the Mac before the weekend it expires.
+- **Your brother's deliverables need a file format he can edit** (templates, aliases, per-tier copy): decide in v1 whether that is a JSON file in the repo or a TypeScript module; JSON is friendlier to a non-developer.
+- **Test notifications on real phones early**, especially the killed-app Done case (D3) and the Android 13 permission prompt (channels must exist first).
+- **The D7 ratings need a table** (`nudge_ratings`, append-only) in migration 001; the brief's schema does not list it (G5).
+- **Multi-agent review runs count against a daily session limit** that resets early morning; schedule big runs at the start of a day.
+
+### H5. Rerun the multi-agent review?
+
+Yes, targeted, after the commit: an independent refute-by-default pass over the 2 Sept findings (one reviewer found and verified them inline), a check of the snooze change and renames, and a design review of the scheduler before it is coded (the fold rules in engine-spec §7 came from one simulation). About ten agents, in the background. Say "rerun the review".
+
+---
+
+### H6. Added by the 3 Sept re-review
+
+- **Not-yet slowness tripwire.** The flat 15% stretch is slow and forgotten when the eventual completion is an outlier: a person twice as slow as the estimate who says "not yet" to every nudge gets about 25 unwanted nudges before the median moves, and five explicit not-yets leave no trace if the realized gap is an outlier. Do not change the estimator now. In the diagnostics export count not-yets per completed cycle and cycles that ended quiet; if the median cycle has two or more not-yets after 30 days, promote "proper censoring" (FUTURE.md) from v2 to v1.1.
+- **DST and time zones belong to the scheduler, and its tests.** Rungs must be snapped independently with calendar arithmetic in the phone's current zone (never fire time + N days in epoch ms: Friday 12 March 2027 09:00 EST + 3 days is Monday 10:00 EDT), the zone offset persisted with the plan and the plan rebuilt on foreground when it differs, and the scheduler tests pinned to a fixed zone with rungs straddling both DST edges and a zone change between runs. The copy "never at night" needs "in the time zone you scheduled them in".
+- **The verifier for this re-review ran out of session budget once;** its verdicts, when they land, are recorded in `.claude/docs/research/rereview-2026-09-03.md`.
+
+## I. Questions from the 3 Sept re-review
+
+**Headline, if you read nothing else.** The engine is sound and the documents now agree with it, but three things are humanly wrong in the wiring around it: (1) a Done from the Today row the evening after a morning nudge is treated as self-initiated, so the drift the engine was built to prevent comes back: 7 days becomes 11 over 24 weeks (I1; an app rule, no engine change); (2) laundry done in two sittings, Saturday and Sunday, collapses the merge window and the engine learns "every 3.5 days", per-load logging learns "every 0.83 days", and a new task's first weekend yields "Probably time for laundry" on day 5 (I2; an engine rule, the one real engine weakness found); (3) "Not yet" reads as "not now" but teaches "too early", and a habitual mis-tap moves a Saturday chore to the following Wednesday within 14 weeks (I6; the labels). Everything else below is a default or a delivery path. Verifier tally: 33 of 39 findings reproduced; the six it did not confirm are marked in the headings.
+
+A fresh four-lens adversarial pass (document consistency, engine and tests after the rename, how the engine behaves in fourteen realistic multi-week scenarios, and product/UX realism from a skeptical user-researcher's seat). Result: no engine bug under the spec; the docs are consistent with the code; the doc contradictions it found (stale "dismiss" wording, the 36-event trim, tiers for Stats and the lock flag, the D2 name clash, the branch name, "32 scenarios") were fixed the same day. What remains are wiring and default choices that only you can settle. **Nothing here reopens D1–D9, G1–G4 or D.** "All as recommended" is a valid one-line answer; the simulation numbers are in the findings file if you want them (`.claude/docs/research/rereview-2026-09-03.md`).
+
+### I1. Which completions count as "from a nudge"? (app contract, no engine change)
+The spec credited only notification-button and in-app-banner completions at the expected-due instant. But Done on the 9:00 notification opens the app (D3), and at 9:00 the laundry is not done; the realistic completion is the Today-row tap at 19:00, which the spec classed as self-initiated. Simulated: weekly task, nudge at 9:00, Done from the row 10 h later, every cycle → 7 d becomes 8 d after 7 cycles, 10 d after 14, 11 d after 24. Built with `completionFromNudge` instead, the same taps hold 7.00 d for 24 cycles.
+- **Recommended: by state.** Any Done on a recurring task whose current cycle has a delivered nudge (or is due), landing before the next check-in, is credited at expected-due, whichever button or row was tapped; only a Done before expected-due with no nudge this cycle, and backdated completions, are plain. The spec §4.7 already says this as "recommended, confirm".
+- Alternative: keep "by surface" and accept the drift.
+>
+
+### I2. Clustering when a doing spans two days or is logged per load (engine change; the panel's rule)
+The merge window is 15% of the *median* raw gap, so once half the raw gaps are intra-doing (Saturday load + Sunday load, every week) the median collapses and the window floors at 4 h. Measured: laundry every Saturday 10:00 and Sunday 11:00 for 12 weeks → 24 sessions, interval **3.5 days**; three loads per weekend → **0.83 days**; a monthly chore double-logged 20 h apart every month → **15 days** (half the truth; the verifier corrected the lens's 0.83 d figure). A seeded task's very first weekend (three loads) yields a bogus 21 h gap and "Probably time for laundry" on day 5. This is the brief's north-star chore.
+- **Recommended:** derive the window from the **75th percentile** of raw gaps instead of the median, and when there are fewer than four raw gaps derive it from the seed (15% of the seed, clamped) so the first weekend stays one doing. Prototype numbers: 20 h weekend → 6.17 d, three loads → 5.96 d, monthly double-log → 29.17 d, with no change to single weekly, weekly with a 42 d lapse, every-2-days, daily, or the 12 h medication case. Still misses a 25 h Saturday/Sunday pair (above the 24 h ceiling): also consider a 36 h ceiling for tasks whose estimate is a week or more. Pin with tests "two-sitting weekend for 12 weeks", "three loads per weekend", "monthly double-logged every month", "first weekend, three loads, seed 7 d".
+- Alternative: keep the rule and tell people "tap once per wash day" in the laundry template.
+>
+
+### I3. A category-wrong seed fades too slowly on slow chores (engine, one tunable)
+Seed "weekly" for a truly quarterly chore, Not yet to every nudge, Done from the list at day 90: five false nudges per cycle for two cycles, the estimate still 7 d after cycle 1, 36 d after cycle 2, 62 d after a year, tone "confident" while the truth is 90 d. Reverse (template "3 months", truth 6 weeks): every nudge lands after the cue for five cycles.
+- **Recommended:** once at least one real gap exists, drop the seed from the interval blend when the median and the seed disagree by more than 2.5× either way (new tunable `seedTrustRatio`), keeping the spread prior; plus a Why-card hint after the first disagreeing gap: "Looks more like every ~3 months. Update the guess?" (one tap, no dialog).
+>
+
+### I4. Daily and two-day tasks under a single 9:00 slot (scheduler rule; D1 stands)
+Forward snapping halves their nudge rate: a daily task done at 09:30 has its nudge point at +25.2 h, the next 09:00 slot is +47.5 h, so it is nudged every other day; every-2-days plants become every third day. Weekly tasks are unaffected.
+- **Recommended:** let the snap pull back to the earliest slot at or after expected-due minus half the tolerance (the span the engine already treats as "due"); for a daily task that is the same morning; for Saturday laundry it becomes Saturday 09:00, which is what "Laundry day" should mean anyway.
+- Alternative: pure forward snapping, and the create screen says daily tasks are reminded the morning after.
+>
+
+### I5. Seasonal skips and pause/resume (actions layer + spec §7)
+Skip is per cycle: a weekly lawn task skipped from every nudge through a winter costs 25 nudges and 25 skips, each counting against the morning cap. Pause exists in the backlog but nothing says what the engine sees on resume: without a skip written at resume, the spring anchor is the October mow, the task is instantly "nudge now", and History shows "180 d after previous".
+- **Recommended:** after the second consecutive skip, one inline hint "Pause until spring?" (never a dialog); on resume write a skip event at the resume instant so the anchor restarts and the paused gap is excluded by the existing rule; a scheduler test "paused tasks register nothing; resume anchors at resume".
+>
+
+### I6. The button labels: "Not yet" reads as "not now" but teaches "too early"
+In plain English "Not yet" and "yes, but not now" are the same sentence. Simulated: your boyfriend taps Not yet at the Tuesday 9:00 nudge meaning "not now", does the chore Saturday from the re-nudge, every week → 7 d drifts to 8.05 after 7 cycles, 9.26 after 14, 10.75 after 24; the nudge moves from Saturday to the following Wednesday. These are the exact numbers G1 used to reject a teaching snooze. H2's "Not yet first on the snoozed notification" makes the mis-tap the default.
+- **Recommended:** rename the buttons to what they mean: **"Too soon"** (teaches) and **"Later"** (snooze); keep `notYet` as the internal name; test the labels on five people with a lock-screen mockup before wiring them (I11); reverse the H2 ordering (Later first) once the labels are unambiguous. This also answers B10: the Why card says "you said too soon twice, so Cadence is waiting about 2 days longer", percentages behind Show the numbers.
+>
+
+### I7. The 9:00 default, and what Snooze means on the notification (reframes B8; the verifier notes the daily-snoozer behaviour is by design per spec §4.7–4.8, so this is a framing question, not a defect)
+At 9:00 on a weekday nobody has done the laundry, so the truthful reply is always "later". Simulated: snoozing "until next check-in" every morning fires on days 8, 9, 10, 11, 12 (five in five days) while ignoring the same nudge fires on days 8, 9, 11: the engaged user is nagged more than the ignorer. The templates are home chores that happen evenings and weekends.
+- **Recommended, keeping one slot (D1):** (a) ask at first run, one chip row: "When do you usually get to chores? Mornings / Evenings / Weekends" → 9:00, 18:30, or Saturday 10:00 with chore-day snapping (pull "chore days" from v1.1 into v1; it is a few lines in the scheduler); (b) make the notification's single Snooze task-relative by default (weekly or slower: this weekend; daily: tonight) instead of "next check-in".
+>
+
+### I8. The Android widget contradicts D3 and the no-deep-links rule
+A widget tap on a killed app may be the same background path D3 rejected for Done (the verifier could not confirm the equivalence: Android widget click handlers run as headless tasks, and a launcher intent is not the URL-scheme handler GUIDELINES forbids), so a spike decides; H3 already makes the widget "if time allows".
+- **Recommended:** if a v1 widget ships at all, it is display-only (next three due tasks) and a tap opens the app to Today via the launcher intent; tap-to-log moves to the v1.1 spike next to silent Done.
+>
+
+### I9. "Still on your list?" cannot reach anyone as "digest only"
+The digest exists only when four or more nudges collide; a person with two unseeded tasks and a couple of one-offs never sees one, and the weekly catch-all fires only after seven days without opening the app.
+- **Recommended:** append "Still on your list? Call mum" to any digest that fires and to the weekly catch-all text, and allow one low-priority individual "Still on your list?" notification per task per week (counts toward the cap of three, trimmed first). Its Done carries no credit (kind 'none' has no expected due).
+>
+
+### I10. First-run chips and the first morning
+"About a month ago" on four ordinary templates makes every one of them overdue, so the brother's first ever notification is the buttonless digest; "About a week ago" already makes a 5-day plant overdue; and there is nothing between "Yesterday" and "About a week ago" although most 5–7-day chores were last done two to four days ago.
+- **Recommended:** add "A few days ago" (3 d), rename Skip to "Can't remember"; if more than three picks are already due, say so on the last onboarding step ("Three of these are due now; they're on Today") and register only the top three by due score that first morning so the first notification has buttons. Mock this screen before building it.
+>
+
+### I11. Learn before building: who does what, and when (a methodology recommendation, not a defect; the verifier notes dogfood-first was your explicit choice)
+Every risk test in E6 starts on day 14 or 30 of dogfood, after 80–115 hours of v1, and the brother's only exposure is Expo Go demos. The engine already exists and is pure, so most of this can start now.
+1. **Wizard-of-Oz, 14 days:** your brother and boyfriend each give six chores with "last done"; you run `getSchedule` daily from a 20-line Jest script and send the copy-table text by WhatsApp at the chosen hour; they reply done / too soon / later or nothing. Ten minutes a day for you, one for them. Measures welcome rate, what people reply at 9:00 versus 19:00, and whether the buttons are understood.
+2. **Lock-screen comprehension test:** five people outside the household, ten minutes each, shown the notification rows as lock-screen mockups: "what would you tap, what do you think happens next?" Settles I6 and B10.
+3. **Ten-chore interview** (B3/B4) extended to three friends each, adding "how do you notice it is due?" Cue-less chores become templates; the guesses become the day-30 drift baseline for E6 risk 1.
+4. **SinceWhen and CycleTap in parallel** (A6) for all three of you for two weeks with a one-line diary per nudge.
+5. **A log-only week:** Add / Today / Done in Expo Go, no notifications, for your boyfriend; replay the log through the backtest harness afterwards. Answers E6 risk 3 before the scheduler exists.
+- **Recommended:** 1, 2 and 4 before the scheduler is coded; put dates in section A.
+>
+
+### I12. Areas collapsed by default, and Bulk log (keeps D; changes only a default; the verifier notes this restates decided items, so ignore it if you are happy with the current choice)
+With eight tasks in four areas, Tasks would open as four headers with counts and no task names. Bulk log duplicates what Today's row circles already do (five taps, with undo); the one thing they cannot do is "did all of these yesterday".
+- **Recommended:** groups expanded until a group exceeds six tasks or the list exceeds twenty, remembering each collapse; replace Bulk log with a long-press on Today → "Log several as done earlier…" only if the log-only week shows backdated batches, otherwise move it to v1.1 in FUTURE.md.
+>
+
+### I13. The row due-score bar
+The detail meter gets ticks precisely because the number is not progress, but the row bar has none: it is half full when a task is due, exactly full the morning the nudge fires (reads as "100%, overdue"), and a neglected plant scores 14.8.
+- **Recommended:** decide after the Today mockup; until then rows carry the status line only. If the bar ships, draw it only from a score of 0.5, clamp at 1.0 with a colour change past it, and one "typical" tick.
+>
+
+## J. UX and design: how we will know people like it, and what to mock (3 Sept)
+
+You asked how anyone can tell whether a human will appreciate the features, what UI/UX to design, whether you should work on it, and whether Claude Design is required.
+
+**How we will know.** Nobody can know in advance; the plan is cheap bets and measurement, in three layers. (1) Before code: four mocked screens and one fake lock-screen notification shown to your brother and boyfriend with a single instruction, "talk me through what you would tap," counting the confusions; a week each on SinceWhen or CycleTap to feel what a learned reminder is like; and the five cheap tests in I11. (2) During v1: the on-device metrics already designed (laundry-moment rate, false-nudge rate, time-to-log, the early / on-time / late rating) and a one-line weekly diary. (3) The honest tell: whether anyone is still logging in week three. Retention beats opinions; people ask for features and then do not use them.
+
+**What to design.** The brief specifies every screen's contents; the visual layer does not exist yet. Four screens deserve a mockup before code:
+1. **Today**, at rest ("All caught up" with the "Next up" line) and with three nudges plus "and N more"; the row bar question (I13) gets decided here.
+2. **The notification itself**, on iPhone and Android, including the digest: label comprehension is the product (I6).
+3. **Task detail** with the "Why this timing" card and the due meter: the trust screen; the sentence generator needs real numbers on a card first.
+4. **First run**: the chip wording and count decide day two (I10).
+
+Everything else (Tasks list, Add/Edit form, Log sheet, History, Settings, the snooze sheet) is stock lists and forms: build straight in Expo on the placeholder tabs and iterate on a phone.
+
+**Your part.** Yes, please. Your taste and your brother's copy are exactly what the design is missing. Proposal: Claude drafts two or three variants of each of the four screens on one canvas; you two pick and annotate; Claude builds the winners. Then the ten-minute lock-screen test with five people outside the household settles the button labels before they are wired.
+
+**Tools.** Claude Design is not required. It is the fastest way to get phone-shaped screens your brother can react to without a Mac or a build, and it gives an editable canvas you can tweak by hand and export as PNG or PDF. Figma works if you already know it; so does pen and paper photographed. Either way the mockups are disposable; the real screens are built in Expo.
+
+Your answers (tool of choice; who reviews; anything you want to sketch yourself first):
+>
+
 ## F. When you come back — what to tell Claude
 
 1. "Read .claude/docs/REVIEW.md and pick up where we left off."
 2. If you installed GitHub CLI: "create the GitHub repo."
-3. To start building: "go" — Claude starts v0 (the engine, test-first from `.claude/docs/engine-spec.md`, including the skip-event addendum), then the data layer, then screens.
-4. To change the design first: say what, and Claude updates the brief and this file.
+3. To start building: "go" — Claude starts v1 (clock + ids + backtest harness, the SQLite data layer and migrations, the scheduler, then screens). v0 (the engine) and the tooling clean-up are done.
+4. To change the design first: say what, and Claude updates the brief and this file. The brief was republished on 2 Sept with G1, G3 and D applied and the two stale "Open questions" bullets answered.
+- *(added 3 Sept)* **"commit"** commits everything since 2 Sept as you; **"read section I"** walks the thirteen questions with you, four at a time; **"design the screens"** starts the four-screen mockup canvas from section J; **"brainstorm names"** gives ten candidates with store and domain checks (B1).

@@ -92,7 +92,7 @@ describe('given the exported constants and DEFAULT_TUNING', () => {
       relSpreadFloor: 0.1,
       relSpreadCeil: 1,
       nudgeLatenessZ: 0.5,
-      stretchPerSnooze: 0.15,
+      stretchPerNotYet: 0.15,
       maxStretchFactor: 2,
       minRenudgeMs: 24 * HOUR,
       maxNudgesPerCycle: 5,
@@ -106,7 +106,7 @@ describe('given the exported constants and DEFAULT_TUNING', () => {
   });
 
   it('when INITIAL_FEEDBACK is read, then it is the frozen zero state with no optional fields', () => {
-    expect(INITIAL_FEEDBACK).toStrictEqual({ snoozesSinceCompletion: 0, nudgesSinceCompletion: 0 });
+    expect(INITIAL_FEEDBACK).toStrictEqual({ notYetSinceCompletion: 0, nudgesSinceCompletion: 0 });
     expect(Object.isFrozen(INITIAL_FEEDBACK)).toBe(true);
   });
 

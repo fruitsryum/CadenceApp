@@ -31,8 +31,8 @@ export interface Tuning {
   relSpreadCeil: number;
   /** Robust standard deviations past expected-due at which the first nudge fires. Default 0.5. */
   nudgeLatenessZ: number;
-  /** Each snooze/dismiss since the last completion stretches the effective interval by this fraction. Default 0.15. */
-  stretchPerSnooze: number;
+  /** Each "Not yet" since the last completion stretches the effective interval by this fraction. Snoozes do not count. Default 0.15. */
+  stretchPerNotYet: number;
   /** Cap on the stretch factor. Default 2.0. */
   maxStretchFactor: number;
   /** Minimum spacing between repeat nudges; also the one-off due-score ramp length. Default 24 h. */
@@ -55,7 +55,7 @@ export const DEFAULT_TUNING: Readonly<Tuning> = Object.freeze({
   relSpreadFloor: 0.1,
   relSpreadCeil: 1.0,
   nudgeLatenessZ: 0.5,
-  stretchPerSnooze: 0.15,
+  stretchPerNotYet: 0.15,
   maxStretchFactor: 2.0,
   minRenudgeMs: 24 * HOUR,
   maxNudgesPerCycle: 5,
@@ -91,9 +91,9 @@ export interface CompletionEvent {
 export type CompletionInput = number | CompletionEvent;
 
 export interface FeedbackState {
-  /** Snoozes + dismissals since the last completion. Drives the interval stretch. */
-  snoozesSinceCompletion: number;
-  /** Nudges DELIVERED since the last completion (settled from pendingNudgeAt by wall clock). */
+  /** "Not yet" actions since the last completion. Drives the interval stretch. Snoozes are not counted. */
+  notYetSinceCompletion: number;
+  /** Nudges DELIVERED since the last completion (settled from pendingNudgeAt by wall clock). Reset by 'done' and 'skip'. */
   nudgesSinceCompletion: number;
   /** Explicit "ask again at" instant from a snooze. */
   snoozedUntil?: number;
@@ -104,11 +104,11 @@ export interface FeedbackState {
 }
 
 export const INITIAL_FEEDBACK: Readonly<FeedbackState> = Object.freeze({
-  snoozesSinceCompletion: 0,
+  notYetSinceCompletion: 0,
   nudgesSinceCompletion: 0,
 });
 
-export type NudgeAction = 'done' | 'snooze' | 'dismiss' | 'skip';
+export type NudgeAction = 'done' | 'snooze' | 'notYet' | 'skip';
 export type NudgeTone = 'question' | 'suggest' | 'confident';
 
 export type EstimateKind =
@@ -139,7 +139,7 @@ export interface Schedule {
   status: ScheduleStatus;
   /** End of the last completion session (or the last skip if later), or createdAt if none; null for 'none'. */
   anchorAt: number | null;
-  /** 1 + stretchPerSnooze × snoozesSinceCompletion, capped. 1 for one-offs. */
+  /** 1 + stretchPerNotYet × notYetSinceCompletion, capped. 1 for one-offs. */
   stretchFactor: number;
   effectiveIntervalMs: number | null;
   effectiveToleranceMs: number | null;
@@ -185,7 +185,7 @@ export function validateTuning(t: Tuning): void {
   req(t.relSpreadFloor > 0, 'relSpreadFloor must be > 0');
   req(t.relSpreadCeil >= t.relSpreadFloor, 'relSpreadCeil must be >= relSpreadFloor');
   req(t.nudgeLatenessZ >= 0, 'nudgeLatenessZ must be >= 0');
-  req(t.stretchPerSnooze >= 0, 'stretchPerSnooze must be >= 0');
+  req(t.stretchPerNotYet >= 0, 'stretchPerNotYet must be >= 0');
   req(t.maxStretchFactor >= 1, 'maxStretchFactor must be >= 1');
   req(t.minRenudgeMs > 0, 'minRenudgeMs must be > 0');
   req(Number.isInteger(t.maxNudgesPerCycle) && t.maxNudgesPerCycle >= 1, 'maxNudgesPerCycle must be an integer >= 1');
@@ -205,7 +205,7 @@ function checkedTuning(t: Tuning): Tuning {
  */
 function cleanFeedback(fb: FeedbackState, keepPending: boolean): FeedbackState {
   const out: FeedbackState = {
-    snoozesSinceCompletion: finite(fb.snoozesSinceCompletion) && fb.snoozesSinceCompletion > 0 ? fb.snoozesSinceCompletion : 0,
+    notYetSinceCompletion: finite(fb.notYetSinceCompletion) && fb.notYetSinceCompletion > 0 ? fb.notYetSinceCompletion : 0,
     nudgesSinceCompletion: finite(fb.nudgesSinceCompletion) && fb.nudgesSinceCompletion > 0 ? fb.nudgesSinceCompletion : 0,
   };
   if (finite(fb.snoozedUntil)) out.snoozedUntil = fb.snoozedUntil;
@@ -421,14 +421,12 @@ export function applyNudgeAction(
       if (!finite(snoozeForMs) || snoozeForMs <= 0) {
         throw new RangeError("'snooze' requires a finite snoozeForMs > 0");
       }
-      return {
-        ...fb,
-        snoozesSinceCompletion: fb.snoozesSinceCompletion + 1,
-        snoozedUntil: now + snoozeForMs,
-      };
+      // A snooze is "yes, but not now": it moves the next nudge and teaches nothing (decided 2 Sept, REVIEW.md G1).
+      return { ...fb, snoozedUntil: now + snoozeForMs };
     }
-    case 'dismiss':
-      return { ...fb, snoozesSinceCompletion: fb.snoozesSinceCompletion + 1 };
+    case 'notYet':
+      // "Not yet" is "you're early": right-censored evidence that stretches this cycle's expectation.
+      return { ...fb, notYetSinceCompletion: fb.notYetSinceCompletion + 1 };
     default:
       throw new RangeError(`unknown nudge action: ${String(action)}`);
   }
@@ -475,7 +473,7 @@ function resolveNextNudge(
 }
 
 function stretchFor(fb: FeedbackState, T: Tuning): number {
-  return Math.min(T.maxStretchFactor, 1 + T.stretchPerSnooze * fb.snoozesSinceCompletion);
+  return Math.min(T.maxStretchFactor, 1 + T.stretchPerNotYet * fb.notYetSinceCompletion);
 }
 
 /** The one call the app makes on every app-open, completion and action: log in, schedule out (spec §4.5–4.7). */

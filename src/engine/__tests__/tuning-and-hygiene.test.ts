@@ -112,11 +112,11 @@ describe('given minRenudgeMs is overridden', () => {
 });
 
 describe('given the stretch tunables are overridden', () => {
-  it('when stretchPerSnooze is 0.5 and the cap 1.6, then one dismissal gives 1.5 and three give 1.6', () => {
-    const t = over({ stretchPerSnooze: 0.5, maxStretchFactor: 1.6 });
+  it('when stretchPerNotYet is 0.5 and the cap 1.6, then one not-yet gives 1.5 and three give 1.6', () => {
+    const t = over({ stretchPerNotYet: 0.5, maxStretchFactor: 1.6 });
     const now = lastWeekly + d(9);
-    const one = applyNudgeAction(INITIAL_FEEDBACK, 'dismiss', now);
-    const three = applyNudgeAction(applyNudgeAction(one, 'dismiss', now), 'dismiss', now);
+    const one = applyNudgeAction(INITIAL_FEEDBACK, 'notYet', now);
+    const three = applyNudgeAction(applyNudgeAction(one, 'notYet', now), 'notYet', now);
     expect(getSchedule(weeklyTask, weeklyLog, one, now, t).stretchFactor).toBeCloseTo(1.5, 12);
     expect(getSchedule(weeklyTask, weeklyLog, three, now, t).stretchFactor).toBeCloseTo(1.6, 12);
     expect(getSchedule(weeklyTask, weeklyLog, three, now).stretchFactor).toBeCloseTo(1.45, 12);
@@ -206,12 +206,12 @@ describe('given the clustering tunables are overridden', () => {
 });
 
 describe('given invalid tuning', () => {
-  const bad: Array<[string, Partial<Tuning>]> = [
+  const bad: [string, Partial<Tuning>][] = [
     ['maxGaps 0', { maxGaps: 0 }],
     ['maxGaps fractional', { maxGaps: 2.5 }],
     ['pseudoGaps negative', { pseudoGaps: -1 }],
     ['maxStretchFactor below 1', { maxStretchFactor: 0.5 }],
-    ['stretchPerSnooze negative', { stretchPerSnooze: -0.5 }],
+    ['stretchPerNotYet negative', { stretchPerNotYet: -0.5 }],
     ['clusterMinMs 0', { clusterMinMs: 0 }],
     ['clusterMaxMs below clusterMinMs', { clusterMaxMs: HOUR }],
     ['clusterFrac negative', { clusterFrac: -0.1 }],
@@ -250,7 +250,7 @@ describe('given corrupted persisted feedback', () => {
 
   it('when snoozedUntil is NaN or null, then it reads as absent and the overdue task nudges now', () => {
     for (const bad of [Number.NaN, nullish(null), Number.POSITIVE_INFINITY]) {
-      const s = getSchedule(weeklyTask, weeklyLog, { snoozesSinceCompletion: 1, nudgesSinceCompletion: 0, snoozedUntil: bad }, now);
+      const s = getSchedule(weeklyTask, weeklyLog, { notYetSinceCompletion: 1, nudgesSinceCompletion: 0, snoozedUntil: bad }, now);
       expect(s.status).toBe('nudge-now');
       expect(s.nextNudgeAt).toBe(now);
       expect('snoozedUntil' in s.feedback).toBe(false);
@@ -259,7 +259,7 @@ describe('given corrupted persisted feedback', () => {
 
   it('when lastNudgeAt is NaN or null with delivered nudges, then the back-off floor is ignored and the result is finite', () => {
     for (const bad of [Number.NaN, nullish(null)]) {
-      const s = getSchedule(weeklyTask, weeklyLog, { snoozesSinceCompletion: 0, nudgesSinceCompletion: 1, lastNudgeAt: bad }, now);
+      const s = getSchedule(weeklyTask, weeklyLog, { notYetSinceCompletion: 0, nudgesSinceCompletion: 1, lastNudgeAt: bad }, now);
       expect(Number.isFinite(s.nextNudgeAt as number)).toBe(true);
       expect(s.nextNudgeAt).toBe(now);
       expect('lastNudgeAt' in s.feedback).toBe(false);
@@ -267,21 +267,21 @@ describe('given corrupted persisted feedback', () => {
   });
 
   it('when the counters are NaN, then they read as 0', () => {
-    const s = getSchedule(weeklyTask, weeklyLog, { snoozesSinceCompletion: Number.NaN, nudgesSinceCompletion: Number.NaN }, now);
+    const s = getSchedule(weeklyTask, weeklyLog, { notYetSinceCompletion: Number.NaN, nudgesSinceCompletion: Number.NaN }, now);
     expect(s.stretchFactor).toBe(1);
-    expect(s.feedback.snoozesSinceCompletion).toBe(0);
+    expect(s.feedback.notYetSinceCompletion).toBe(0);
     expect(s.feedback.nudgesSinceCompletion).toBe(0);
   });
 
   it('when optional keys are explicitly undefined, then they never appear in any output', () => {
-    const fb = { snoozesSinceCompletion: 0, nudgesSinceCompletion: 5, snoozedUntil: undefined, pendingNudgeAt: undefined } as FeedbackState;
+    const fb = { notYetSinceCompletion: 0, nudgesSinceCompletion: 5, snoozedUntil: undefined, pendingNudgeAt: undefined } as FeedbackState;
     const quiet = getSchedule(weeklyTask, weeklyLog, fb, now);
     expect(quiet.status).toBe('quiet');
-    expect(Object.keys(quiet.feedback).sort()).toEqual(['nudgesSinceCompletion', 'snoozesSinceCompletion']);
-    expect(Object.keys(applyNudgeAction(fb, 'dismiss', now)).sort()).toEqual(['nudgesSinceCompletion', 'snoozesSinceCompletion']);
-    expect(Object.keys(settleFeedback(fb, now)).sort()).toEqual(['nudgesSinceCompletion', 'snoozesSinceCompletion']);
+    expect(Object.keys(quiet.feedback).sort()).toEqual(['notYetSinceCompletion', 'nudgesSinceCompletion']);
+    expect(Object.keys(applyNudgeAction(fb, 'notYet', now)).sort()).toEqual(['notYetSinceCompletion', 'nudgesSinceCompletion']);
+    expect(Object.keys(settleFeedback(fb, now)).sort()).toEqual(['notYetSinceCompletion', 'nudgesSinceCompletion']);
     const waiting = getSchedule(weeklyTask, weeklyLog, { ...INITIAL_FEEDBACK, snoozedUntil: undefined }, lastWeekly + d(1));
-    expect(Object.keys(waiting.feedback).sort()).toEqual(['nudgesSinceCompletion', 'pendingNudgeAt', 'snoozesSinceCompletion']);
+    expect(Object.keys(waiting.feedback).sort()).toEqual(['notYetSinceCompletion', 'nudgesSinceCompletion', 'pendingNudgeAt']);
   });
 
   it('when createdAt is not finite, then a task with nothing else to anchor on is none, and a one-off anchors at its due date', () => {
@@ -304,5 +304,16 @@ describe('given estimateCadence receives sessions out of order', () => {
     const reversed = [...sessions].reverse();
     expect(estimateCadence(reversed)).toEqual(estimateCadence(sessions));
     expect(estimateCadence(sessions).intervalMs! / DAY).toBeCloseTo(7.5, 9);
+  });
+});
+
+describe('given negative persisted counters (added 3 Sept)', () => {
+  it('when the counters are negative, then they read as 0 and nothing shortens the interval', () => {
+    const now = lastWeekly + d(9);
+    const s = getSchedule(weeklyTask, weeklyLog, { notYetSinceCompletion: -3, nudgesSinceCompletion: -2 }, now);
+    expect(s.stretchFactor).toBe(1);
+    expect(s.feedback.notYetSinceCompletion).toBe(0);
+    expect(s.feedback.nudgesSinceCompletion).toBe(0);
+    expect(s.nextNudgeAt).toBe(now);
   });
 });

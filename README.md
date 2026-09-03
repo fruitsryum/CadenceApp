@@ -23,7 +23,8 @@ own completion log:
   pinged close to their rhythm and irregular ones get more grace.
 - **Not yet** stretches this cycle's expectation by 15% (capped at 2x) and
   repeat nudges back off; **Done** from a nudge is credited at the expected-due
-  instant so doing it when asked confirms the schedule instead of drifting it.
+  instant so doing it when asked confirms the schedule instead of drifting it;
+  **Skip this time** restarts the cycle without teaching anything.
 - One-off to-dos with a due date bypass inference entirely.
 
 The engine ("Tempo") lives in `src/engine/` as pure TypeScript — no I/O, no
@@ -34,17 +35,26 @@ specification, formulas and test plan are in [.claude/docs/engine-spec.md](.clau
 
 - [Expo](https://expo.dev) SDK 57 / React Native, TypeScript, expo-router
 - Local-first storage (SQLite); no backend or accounts in v1
-- Local scheduled notifications with Done/Snooze actions
+- Local scheduled notifications with Done / Not yet / Snooze actions
 - Jest (`npm test`) via jest-expo
 
 ## Development
 
 ```bash
 npm install
-npm test        # engine + component tests
+npm test        # engine tests (309, seven suites)
+npm run check   # typecheck + lint + test, all green before a commit
 npx expo start  # dev server
 ```
 
-Note: `expo-notifications` is limited in Expo Go on recent SDKs — use a
-[development build](https://docs.expo.dev/develop/development-builds/introduction/)
-once notification work starts.
+Note: local notifications work in Expo Go on SDK 57 (only remote push needs a development build); whether notification categories and action buttons render in Expo Go is unverified, and the free-signing config plugin and anything native need a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/),
+so plan one as soon as the scheduler exists. Remote push is not used at all.
+
+## Where things are
+
+- `.claude/docs/REVIEW.md` — the founders' answer sheet and to-do checklist
+- `.claude/docs/engine-spec.md` — the engine contract
+- `.claude/docs/GUIDELINES.md` — product principles and engineering conventions
+- `.claude/docs/FUTURE.md` — the parking lot for future features (accounts,
+  backend and sync, design upgrades, widgets, engine upgrades)

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { FeedbackState, TaskSpec } from '../tempo';
 import { DAY, DEFAULT_TUNING, INITIAL_FEEDBACK, getSchedule } from '../tempo';
 
@@ -59,7 +59,7 @@ describe('given a brand-new task with a 7-day seed and no completions', () => {
 });
 
 describe('given the dueScore contract', () => {
-  const cases: Array<{ name: string; task: TaskSpec; log: number[] }> = [
+  const cases: { name: string; task: TaskSpec; log: number[] }[] = [
     { name: 'metronomic weekly', task: weeklyTask, log: weeklyLog },
     { name: 'seed-only', task: seedTask, log: [] },
     { name: 'irregular', task: irregularTask, log: irregularLog },
@@ -168,7 +168,7 @@ describe('given a one-off task due in 3 days', () => {
 
   it('when snoozed for a day, then the next nudge is exactly a day later', () => {
     const now = t0 + d(3) + 3_600_000;
-    const fb: FeedbackState = { ...INITIAL_FEEDBACK, snoozesSinceCompletion: 1, snoozedUntil: now + d(1) };
+    const fb: FeedbackState = { ...INITIAL_FEEDBACK, snoozedUntil: now + d(1) };
     const s = at(now, fb);
     expect(s.nextNudgeAt).toBe(now + d(1));
     expect(s.status).toBe('snoozed');
@@ -176,7 +176,7 @@ describe('given a one-off task due in 3 days', () => {
 
   it('when any completion exists, even with a seed and a pending snooze, then it is done and never infers', () => {
     const seeded: TaskSpec = { ...task, seedIntervalMs: d(7) };
-    const fb: FeedbackState = { ...INITIAL_FEEDBACK, snoozesSinceCompletion: 2, snoozedUntil: t0 + d(9) };
+    const fb: FeedbackState = { ...INITIAL_FEEDBACK, notYetSinceCompletion: 2, snoozedUntil: t0 + d(9) };
     const s = getSchedule(seeded, [t0 + d(1), t0 + d(2), t0 + d(4), t0 + d(8), t0 + d(9)], fb, t0 + d(10));
     expect(s.status).toBe('done');
     expect(s.estimate.kind).toBe('one-off');
@@ -265,13 +265,13 @@ describe('given random inputs (property tests)', () => {
   const arbOptTime = fc.option(fc.integer({ min: 0, max: 400 * DAY }).map((x) => t0 + x), { nil: undefined });
   const arbFeedback: fc.Arbitrary<FeedbackState> = fc
     .record({
-      snoozesSinceCompletion: fc.nat({ max: 10 }),
+      notYetSinceCompletion: fc.nat({ max: 10 }),
       nudgesSinceCompletion: fc.nat({ max: 8 }),
       snoozedUntil: arbOptTime,
       lastNudgeAt: arbOptTime,
     })
     .map((r) => {
-      const fb: FeedbackState = { snoozesSinceCompletion: r.snoozesSinceCompletion, nudgesSinceCompletion: r.nudgesSinceCompletion };
+      const fb: FeedbackState = { notYetSinceCompletion: r.notYetSinceCompletion, nudgesSinceCompletion: r.nudgesSinceCompletion };
       if (r.snoozedUntil !== undefined) fb.snoozedUntil = r.snoozedUntil;
       if (r.lastNudgeAt !== undefined) fb.lastNudgeAt = r.lastNudgeAt;
       return fb;
@@ -307,14 +307,14 @@ describe('given random inputs (property tests)', () => {
   const arbSkips = fc.array(fc.integer({ min: 0, max: 400 * DAY }).map((x) => t0 + x), { maxLength: 3 });
   const arbRichFeedback: fc.Arbitrary<FeedbackState> = fc
     .record({
-      snoozesSinceCompletion: fc.nat({ max: 10 }),
+      notYetSinceCompletion: fc.nat({ max: 10 }),
       nudgesSinceCompletion: fc.nat({ max: 8 }),
       snoozedUntil: arbOptTime,
       lastNudgeAt: arbOptTime,
       pendingNudgeAt: arbOptTime,
     })
     .map((r) => {
-      const fb: FeedbackState = { snoozesSinceCompletion: r.snoozesSinceCompletion, nudgesSinceCompletion: r.nudgesSinceCompletion };
+      const fb: FeedbackState = { notYetSinceCompletion: r.notYetSinceCompletion, nudgesSinceCompletion: r.nudgesSinceCompletion };
       if (r.snoozedUntil !== undefined) fb.snoozedUntil = r.snoozedUntil;
       if (r.lastNudgeAt !== undefined) fb.lastNudgeAt = r.lastNudgeAt;
       if (r.pendingNudgeAt !== undefined) fb.pendingNudgeAt = r.pendingNudgeAt;
@@ -327,7 +327,7 @@ describe('given random inputs (property tests)', () => {
       nudgeLatenessZ: fc.double({ min: 0, max: 2, noNaN: true }),
       minRenudgeMs: fc.integer({ min: 3_600_000, max: 3 * DAY }),
       maxNudgesPerCycle: fc.integer({ min: 1, max: 8 }),
-      stretchPerSnooze: fc.double({ min: 0, max: 0.5, noNaN: true }),
+      stretchPerNotYet: fc.double({ min: 0, max: 0.5, noNaN: true }),
       relSpreadFloor: fc.double({ min: 0.01, max: 0.5, noNaN: true }),
     })
     .map((p) => ({ ...T, ...p, relSpreadCeil: Math.max(T.relSpreadCeil, p.relSpreadFloor) }));
