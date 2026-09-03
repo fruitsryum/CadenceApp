@@ -22,7 +22,8 @@ The whole of v1 is local-only by decision (no accounts, no server, no cloud). Th
 | v2 | **Server-side backup** | Once a backend exists, every account is backed up by construction. Until then the JSON export is the backup (v1). |
 | v2 | **"Who did it last" and a fairness tally** | Rides on sharing with no new data. Points and shame stay out. |
 | v2 | **Partner alert on a missed task** | Galarm's buddy reminder: if a shared task goes quiet, the other person gets one low-key note. The concrete sharing use case from the market comparison. |
-| v2 | **Assignment and rotation** | Per-task owner, or rota for roommates. Open question 17/18 in `REVIEW.md` decides whether this is a tally or a rota. |
+| v2 | **Assignment and rotation** | Per-task owner, or rota for roommates. Carol answered REVIEW.md 17/18 on 3 Sept: households choose their own shape (partners or roommates), so the rota is a per-group setting, off by default, and a task may have several owners. |
+| v2 | **Sign-off before complete** | Carol's idea (REVIEW.md B18): a per-task or per-list setting where every owner must log before the task counts as done. Off by default, because it turns a one-tap log into a wait; each person's tap is still a completion row, so the task learns from the first one. |
 | later | **End-to-end encryption of synced logs** | A completion log is a full activity record. Encrypt client-side before it leaves the phone if the app ever has users who are not the three founders. |
 | later | **Cloud backup without sharing** (single writer) | Push the JSON export to the user's own iCloud Drive / Google Drive automatically. Different from the *rejected* "cloud-drive sync": one writer, no merging. Worth it only if people lose phones before v2 exists. |
 | later | **Import from other apps** | Todoist / TickTick / Things / SinceWhen / CycleTap exports → tasks (and completions where the export has them). Only after someone outside the household wants to switch. |
@@ -65,6 +66,7 @@ The spec's appendix lists the upgrade paths that keep the one-sentence explanati
 | v2 | **Weekly recap** | "Laundry moved from 7 to 9 days." Turns the log into a story; needs weeks of data. |
 | later | **Seasonality** | Lawn in summer, furnace filter in winter. Needs a year of data per task; a 365-day seed plus Skip covers it until then. |
 | later | **Cross-task priors from templates** | Template-level typical spreads ("plants are irregular, bills are metronomic") as a better prior than the flat 0.35. Authored data, no ML. |
+| later | **AI or ML for alias matching** | Carol asked on 3 Sept (REVIEW.md D-dup) whether AI would beat authored aliases for duplicate detection. Not in v1 or v2: cloud models cost per call and need a server and a network (principle 7); an on-device embedding model adds tens of megabytes for a marginal gain on a forty-entry catalogue. Reconsider only if dogfood shows duplicates slipping past the aliases and word matching, measured from the diagnostics exports. |
 | rejected | **Sub-daily cadences** | Session clustering makes them wrong by design; medication twice a day is a different product. (Decided; the create screen says so.) |
 | rejected | **Exponential smoothing alone / habit-strength scores** | One lapse wrecks a mean; strength scores measure adherence, not cadence. (Spec appendix.) |
 

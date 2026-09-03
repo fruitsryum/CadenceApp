@@ -2,15 +2,15 @@
 
 **How to use this file:** type your answers under each item (replace the `>` line), save it, and at the start of your next session tell Claude: **"Read .claude/docs/REVIEW.md and pick up where we left off."** Claude will read your answers, update the design, and continue.
 
-**Where things stand (3 Sept 2026):** the design is done and decisions D1–D9, G1–G4 and D are taken. The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (republished 3 Sept with the reconciliation; share it with your brother from the page's share menu). The engine spec is at `.claude/docs/engine-spec.md`. **v0 is done:** the engine is implemented, adversarially reviewed twice, and **313 tests** pass with `npm run check` green. **A second whole-repo re-review ran on 3 Sept** (four lenses plus a verifier that reproduced 33 of 39 findings): no engine bug, spec and code agree, and the document contradictions it found were fixed the same day. **Three real issues need your decision** (I1 which completions count as "from a nudge", I2 weekend-laundry clustering, I6 the button labels) and ten smaller ones; all are in **section I** with recommendations. **Section J** answers your UX questions (how we will know people like it, which four screens to mock, tools, your part). Future ideas live in `.claude/docs/FUTURE.md`; security, watch-items and the snooze tripwire are in **section H**. **Nothing from 2–3 Sept is committed yet** (52 files). Still open: G5, B1 (the name), section I, section J. The next build step is **v1: the data layer and scheduler, then screens**, or the four-screen mockups first if you prefer.
+**Where things stand (3 Sept 2026):** the design is done and decisions D1–D9, G1–G4 and D are taken. The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (republished 3 Sept with the reconciliation; share it with your brother from the page's share menu). The engine spec is at `.claude/docs/engine-spec.md`. **v0 is done:** the engine is implemented, adversarially reviewed twice, and **313 tests** pass with `npm run check` green. **A second whole-repo re-review ran on 3 Sept** (four lenses plus a verifier that reproduced 33 of 39 findings): no engine bug, spec and code agree, and the document contradictions it found were fixed the same day. **Three real issues need your decision** (I1 which completions count as "from a nudge", I2 weekend-laundry clustering, I6 the button labels) and ten smaller ones; all are in **section I** with recommendations. **Section J** answers your UX questions (how we will know people like it, which four screens to mock, tools, your part). Future ideas live in `.claude/docs/FUTURE.md`; security, watch-items and the snooze tripwire are in **section H**. **Everything is committed and pushed** to the private repo `fruitsryum/CadenceApp` (3 Sept), with Dependabot alerts and security updates on. Still open: G5, B1 (the name), section I, section J. The next build step is **v1: the data layer and scheduler, then screens**, or the four-screen mockups first if you prefer.
 
-**Next, in order (about twenty minutes of your time):** (1) say **"commit"** (or commit yourself): 52 files of 2–3 Sept work are uncommitted; (2) GitHub: create the empty private repo named `CadenceApp` and paste Claude the URL, or install the GitHub CLI; rename the branch to `main` first (A1); (3) read **section I** and answer at least I1, I2 and I6 ("all as recommended" is enough); (4) answer G5 and B1 (the name; "brainstorm names" gets ten candidates with store and domain checks); (5) share the brief link with your brother; (6) read **section J** and say **"design the screens"** for the four-screen mockup canvas, or **"go"** to start v1's data layer, which does not depend on the mockups. Optional: "rerun the review" (H5).
+**Next, in order (about twenty minutes of your time):** (1) read **section I** and answer at least I1, I2 and I6 ("all as recommended" is enough); (2) answer G5 and B1 (the name; "brainstorm names" gets ten candidates with store and domain checks); (3) share the brief link with your brother; (4) read **section J** and say **"design the screens"** for the four-screen mockup canvas, or **"go"** to start v1's data layer, which does not depend on the mockups. Optional: "rerun the review" (H5). The old steps 1 and 2 (commit, GitHub) were done on 3 Sept.
 
 ---
 
 ## A. Things to do (checklist)
 
-- [ ] 1. **Get the code onto GitHub.** This PC has no GitHub CLI. Either install it from https://cli.github.com/ and run `gh auth login`, then tell Claude "create the GitHub repo" — or create an empty *private* repo named `CadenceApp` on github.com and paste Claude the URL. The MacBook can't build anything until there's a remote. Before the first push: `git branch -m master main`, push with `-u origin main`, and make `main` the GitHub default, so CI and the harness agree on one branch.
+- [x] 1. **Get the code onto GitHub.** *Done 3 Sept:* `origin` = https://github.com/fruitsryum/CadenceApp (private), branch renamed `main` and pushed; the repo was empty, so `main` is the default. Dependabot alerts and security updates are on; its two open alerts are the known transitive Expo advisories (leave until an SDK 57 patch clears them). *(Original note:)* This PC had no GitHub CLI. Either install it from https://cli.github.com/ and run `gh auth login`, then tell Claude "create the GitHub repo" — or create an empty *private* repo named `CadenceApp` on github.com and paste Claude the URL. The MacBook can't build anything until there's a remote. Before the first push: `git branch -m master main`, push with `-u origin main`, and make `main` the GitHub default, so CI and the harness agree on one branch.
 - [ ] 2. **Share the design brief with your brother** (link above) and ask him to read "Objectives," "How it learns," and "Open questions."
 - [ ] 3. **Answer section B** (at least items 1–5; the rest can wait).
 - [ ] 4. **Add your feature ideas in section C.**
@@ -20,7 +20,7 @@
 - [x] 8. ~~When ready, tell Claude **"go"** to start v0 (engine + tests).~~ Done 2 Sept.
 - [x] 9. ~~Answer G1–G4~~ Done 2 Sept (in chat), all as recommended and applied.
 - [ ] 10. **Answer G5 and B1** (the name; Claude can brainstorm and check collisions). Then tell Claude **"go"** to start v1: clock + ids + backtest harness, data layer, scheduler, screens. The data layer does not depend on B1; the first EAS build does.
-- [ ] 11. **Commit the 2–3 Sept work** (52 files): say "commit".
+- [x] 11. ~~**Commit the 2–3 Sept work**~~ Done 3 Sept (578a980) and pushed.
 - [ ] 12. **Read section I** (thirteen questions with recommendations) and answer at least I1, I2 and I6.
 - [ ] 13. **Read section J** and say "design the screens" when you want the four-screen canvas; tell Claude which tool you prefer if not Claude Design.
 
@@ -31,9 +31,27 @@
 ### Needed before the first native build
 
 1. **App name.** "Cadence" is taken many times over on the App Store (see E4), so it needs a new name before the bundle identifier is chosen. List candidates; Claude can check store and domain collisions for you.
+   > **Ten candidates, checked 3 Sept 2026** (exact or leading title matches on the US and GB App Store via the iTunes Search API, the Google Play search page, and the .app/.com registries; not a trademark search: run the pick through https://tmsearch.uspto.gov before the first store submission). Ranked; Claude's pick is the first.
+   >
+   > | # | Name | Says | App Store | Play | .app | .com | Notes |
+   > |---|------|------|-----------|------|------|------|-------|
+   > | 1 | **Oftish** | things you do often-ish; the hedge is in the name | none | none | free | free | Coined, so it is searchable and ownable. Say it "OFT-ish"; someone may read "off-ish". Reads fine in copy: "Oftish thinks it's about time." |
+   > | 2 | **Dueish** | probably due | none | none | free | taken 2026 | The most on-message: "Laundry is due-ish." Sits next to the well-known reminder app *Due* in search. |
+   > | 3 | **About Due** | the state a task is in | none by title | none | free | free | Two words; works as a phrase in copy ("Laundry is about due"). Same *Due* neighbour. |
+   > | 4 | **About Now** | "it's about now" | none by title | none | free | taken | Plain words, low collision, low distinctiveness. |
+   > | 5 | **Once in a While** | the category of task | none | none | free | taken | Four words; awkward as a sentence subject, so copy would say "the app". |
+   > | 6 | **By and By** | "before long", a gentle "soon" | none by title | none | free | taken 2018 | Old-fashioned; hymn association; meaning not obvious to everyone. |
+   > | 7 | **Thereabouts** | "every week or thereabouts" | none | none | taken 2026 | taken | Best-sounding single word left; no .app. |
+   > | 8 | **Give or Take** | the tolerance band | none by title | *Give and Take* (unrelated) | taken 2026 | taken 2020 | Three words, domains gone. |
+   > | 9 | **Ever So Often** (short: Everso) | the category of task | none by title, but *EverySo* (recurring-events tracker, 2025) and *Every So* exist | *Ever So Often* exists | free | free | Nicest phrase, boxed in by same-category neighbours. |
+   > | 10 | **Perhaps** | the hedge | none by title | none | taken 2020 | taken | Reads oddly as a subject ("Perhaps is waiting"). |
+   >
+   > **Rejected on collisions** (each has one or more apps with that title, several in this exact category): Again (*Chores Tracker: Again*, *Again: Recurring Task Tracker*), Ago (*Ago: Last Time Tracker*), Since (*Since: Event & Habit tracker*), Lilt (*Lilt - Tasks & Habits Tracker*), Duly (*Duly: Reminders*), Time Again (*Time and Again: Track Routines*, a direct competitor), Sundry (*Sundry: Home Reminders*), Nowish, Whenish, Whenabouts, Awhile, Lately, Tend, Kept, Hum, Lull, Rondo, Rota, Oft, Ish, Spell, Reprise, Reckon, Hunch, Inkling, Roughly, Circa, Orso, Rubato, Andante, Lento, Largo, Cadenza, Wobble, Leeway, Wiggle, Psst, Ahem, Guesstimate, Duesday, Nearabouts, Betimes, Ballpark, Hamper, Sundial, Been a While. Every plain English word tried is crowded; a coined word or a phrase is the only clean ground.
+   >
+   > **Your pick** (or say "more names" for another round in a different direction, e.g. invented words or two-syllable brandables):
    >
 
-2. **Bundle identifier** (looks like `com.yourlastname.cadence`). Claude will derive one from your surname and the name unless you say otherwise. Changing it later means everyone reinstalls.
+2. **Bundle identifier** (looks like `com.yourlastname.oftish` once B1 is picked). Claude will derive one from your surname and the name unless you say otherwise. Changing it later means everyone reinstalls.
    >
 
 ### Shapes v1
@@ -51,7 +69,7 @@
    >
 
 7. **Do you and your boyfriend share Wi-Fi day to day?** (If yes, a live dev build on his phone is worth setting up next to his daily-use build.)
-   >
+   > yes
 
 8. **Default check-in time 9:00 — right?** Should weekends nudge at all?
    > *Reframed 3 Sept (I7): the better question is "when do you usually get to chores? Mornings / Evenings / Weekends".*
@@ -66,29 +84,38 @@
     > *Recommended 3 Sept: day granularity is fine; "Earlier today" is stored an hour before now, never in the future.*
 
 12. **Sub-daily tasks** (medication twice a day) are out of v1 because the session clustering makes them wrong. Any objection?
-    >
+    > hm so you're saying we don't need this for v1 mvp?
+    > *Claude, 3 Sept: yes, out of v1 on purpose, and probably for good. The engine merges completions logged within one session window into a single "doing", so a twice-a-day medication would be learned as once a day and nudged wrong. Fixed-time medication reminders are a different product (the phone's Clock app and Medisafe do them well). If a tester asks, it would come back as a fixed "times per day" mode, not through learning; FUTURE.md §3 has it as rejected with that reason.*
 
 13. **Diagnostics exports.** OK to exchange raw exports (every completion timestamp) between the three of you during dogfood?
-    >
+    > okay! would it be better to set up accounts & a backend with secure auth before implementing this though, or do you think i should just do manual for research purposes firsrt
+    > *Claude, 3 Sept: manual, and keep it manual through dogfood. Accounts and a backend are the whole of FUTURE.md §1: weeks of work, a security surface, and against principle 7 (no server, no accounts). Three people sending a JSON file by AirDrop or WhatsApp costs nothing and is all the research needs. The import-side rules (schema, size cap, no non-finite numbers, one transaction) are already in GUIDELINES §2, so a hand-shared file is safe to load.*
 
 ### Team and logistics
 
 14. **How often do you and your brother meet in person?** (Decides whether any free iPhone option beyond Expo Go demos is realistic before paying Apple.)
-    >
+    > like a couple times a year, we don't live in the same city
 
 15. **Whose name goes on the Apple Developer account** when the time comes? (Individual enrollment is fastest; it becomes the App Store publisher identity.)
-    >
+    > me (Carol Tran)
 
 16. **Household tool or a business?** (Sets when the $99 gets paid and whether the App Store is ever a goal.)
-    >
+    > currently a household tool
 
 ### Sharing (v2 planning only, no rush)
 
 17. **A household is:** two partners, or several roommates with rotation?
-    >
+    >they get the choice, is that ok
+    > *Claude, 3 Sept: yes. A household is a group; partners versus roommates only changes the defaults (a rota on or off), which can be a per-group setting. It is v2 either way and changes nothing in v1. Recorded in FUTURE.md §1.*
 
 18. **One shared list for everyone, or per-task sharing** (some tasks mine, some ours)?
-    >
+    > oooh not a bad idea, how abt give options for groups vs individual and be able to allow multiple owners? idk if each owner needs to sign off first before its truly complete though. maybe thats a setting on the item/shared list
+    > *Claude, 3 Sept: good, and it fits the data model: a shared task's completions union into one log, so the task learns the household's cadence whoever did it, and "who" is metadata on the completion. Groups versus individual, and several owners per task, are per-task ownership (v2). "Everyone signs off before it counts" is a different shape (a per-person checklist inside one task); worth having as a per-task or per-list setting, off by default, because it turns a one-tap log into a wait. Both recorded in FUTURE.md §1.*
+
+### Licence and ownership (decide before anything public or paid)
+
+19. **Licence and ownership** (added 3 Sept; no decision needed while the repo is private and B16 says "household tool"; decide before the repo goes public, a non-founder contributes code, or the app is ever sold). The LICENSE file is deliberately "all rights reserved" and grants nothing, which keeps every option open. When the moment comes, the choice is what strangers may do with the code: nothing without asking (keep the file as is, even on a public repo); anything with credit (MIT, what nearly all our dependencies use; the default for hobby and portfolio work); anything but their changes must be shared back (GPL-3.0: lets anyone ship a free clone and has caused App Store friction, so a poor fit if you might charge). Checked 3 Sept: the production dependency tree (588 packages) is entirely permissive (MIT, ISC, BSD, Apache; two MPL-2.0 in the build-time CSS tool `lightningcss`; `node-forge` dual-licensed, taken as BSD). Nothing copyleft reaches the shipped app, so nothing forces the choice; the one standing obligation is keeping their copyright notices, which means an "Open-source licences" screen in Settings before a store release (not for testers). Separate from the licence and more important: your brother co-owns work in this repo (templates, aliases, copy), and between founders that is settled by a written agreement, not a licence file. Recommendation: leave LICENSE alone; before money changes hands or anything goes public, write a one-paragraph note between the two of you on who owns what and what happens if one of you steps away; if it ever goes public as a hobby, MIT.
+    > 
 
 ---
 
@@ -97,8 +124,12 @@
 The backlog in the brief came from a design panel. The best ideas usually come from the people who'll use the app. Some prompts:
 
 - What do you each **forget** that isn't a chore? (prescription refills, contact lenses, pet flea meds, car registration, calling someone, fertilizing plants, computer backups, renewing things)
+    > i mean, does it have to be a known chore? vs a to do item? is this a question bc you're not sure about it?
+    > *Claude, 3 Sept: no, it does not have to be a chore. The app is a real to-do list, and one-off items with a due date are in v1 (engine-spec §1, kind 'one-off'). The prompt was not doubt: it asks for your real recurring non-chore things (refills, calls, renewals) because those have no physical cue, which is where a learned nudge earns the most (GUIDELINES §1.11), and your list becomes the first templates and the engine's test data.*
 - Is there anything you'd want the app to do **the moment you finish a task** (e.g. offer "buy more filters" as a to-do)?
 - Is there a rhythm you'd want it to **notice for you** that you'd never set up yourself?
+    > yes, maybe either 2 weeks or a month?
+    > *Claude, 3 Sept: that is exactly the range the engine learns from the log alone, with no setup (anything from a few days to a few months). Noted.*
 - Anything you'd **expect from any to-do app** that would make you uninstall it if missing?
 - Anything your **boyfriend** would want, as the first daily user?
 
@@ -127,6 +158,8 @@ The current design already keeps the inventory off the home screen: **Today** sh
 
 Your pick and any notes:
 > **Decided 2 Sept (in chat, via G2): options 1 + 2 + 4 together,** plus one "Next up: plants, around Thursday" line under "All caught up" so the resting state never looks dead. Today's "Now" shows at most three rows (top by due score) and "and N more"; "Coming up" is a count that expands; Tasks is grouped by Area, each group collapsed with a count and sorted by next due. Option 3 stays as designed (recurring tasks appear on Today only when due).
+> hm, but it's still easy to be able to see the full list of upcoming stuff right?
+> *Claude, 3 Sept: yes. "Coming up · 4" expands in place to the full list in due order, and Tasks holds the whole inventory grouped by Area with each group one tap from expanded. What was decided is only what Today shows at rest, not what you can reach.*
 
 ### D-dup. Duplicate tasks under different names (decided 1 Sept; "D2" is reserved for the brief's persistence decision) ("do laundry" vs "wash and fold clothes")
 
@@ -140,6 +173,8 @@ Recommendation: 1 and 2 together, both small. The template library gets an alias
 
 Your pick and notes (e.g. should the suggestion be automatic or only on request?):
 > **Decided 1 Sept (in chat):** automatic, but as a quiet inline hint under the name field ("Looks like *Wash and fold clothes* — tap to use it"): at most one suggestion, never a dialog, Save works regardless. Merge lives in Edit. Alias lists are authored data shipped with the template library (brother's deliverable) plus plain word matching; no AI at runtime.
+> question, would incorporating machine learning or AI be a better move? or is that too expensive? i'd rather stay cheap/as free as possible
+> *Claude, 3 Sept: no, and cheap wins here. Matching "do laundry" to "wash and fold" needs a handful of authored aliases plus plain word matching: free, offline, explainable. Cloud AI costs per call, needs a server and a network, and breaks the works-on-a-plane and privacy rules (GUIDELINES §1.7); an on-device model adds tens of megabytes and battery for a marginal gain on a forty-entry catalogue. The engine's own learning is statistics on your log, not ML, and stays free. If dogfood shows duplicates slipping past the aliases, that is measurable from the exports, and the upgrade is parked as a later item in FUTURE.md §3.*
 
 ---
 
@@ -254,7 +289,7 @@ Type-check is red (TypeScript 6 no longer auto-includes `@types/*`, and the CSS 
 
 ### H1. Security and privacy, state on 2 Sept
 
-Nobody can promise zero issues, but the surface is small: no server, no accounts, no network calls, no analytics. Checked: no secrets in tracked files; keystores, certificates and env files are gitignored; `npm audit` reports 14 moderate findings, all transitive inside Expo's build tooling (`@expo/config-plugins` → `xcode` → `uuid`, and `expo-router` → `query-string` → `decode-uri-component`), whose only offered "fix" downgrades Expo by eleven major versions. **Do not run `npm audit fix --force`**; wait for SDK 57 patch releases. The standing rules (parameterized SQL, strict import validation, no deep links in v1, lock-screen previews, Android backup decision, deliberate diagnostics sharing, Dependabot, scrub personal details before anything public) are now in `GUIDELINES.md` §2 "Security and privacy".
+Nobody can promise zero issues, but the surface is small: no server, no accounts, no network calls, no analytics. Checked: no secrets in tracked files; keystores, certificates and env files are gitignored; `npm audit` reports 14 moderate findings, all transitive inside Expo's build tooling (`@expo/config-plugins` → `xcode` → `uuid`, and `expo-router` → `query-string` → `decode-uri-component`), whose only offered "fix" downgrades Expo by eleven major versions. **Do not run `npm audit fix --force`**; wait for SDK 57 patch releases. The standing rules (parameterized SQL, strict import validation, no deep links in v1, lock-screen previews, Android backup decision, deliberate diagnostics sharing, Dependabot, scrub personal details before anything public) are now in `GUIDELINES.md` §2 "Security and privacy". 3 Sept: Dependabot alerts and security updates are on for the GitHub repo; its two open alerts are the same two transitive advisories (`decode-uri-component`, `uuid`), so there is nothing to do.
 
 ### H2. Snooze: the known failure mode and its tripwire
 
@@ -276,6 +311,7 @@ Decision G1 (snooze teaches nothing) is right for v1. The one case it gets wrong
 - **Test notifications on real phones early**, especially the killed-app Done case (D3) and the Android 13 permission prompt (channels must exist first).
 - **The D7 ratings need a table** (`nudge_ratings`, append-only) in migration 001; the brief's schema does not list it (G5).
 - **Multi-agent review runs count against a daily session limit** that resets early morning; schedule big runs at the start of a day.
+- **Before anything public or paid:** the licence choice and the founders' ownership note (B19), an "Open-source licences" screen for the dependencies' notices, and scrubbing the founders' names and phones from `.claude/` (H1).
 
 ### H5. Rerun the multi-agent review?
 
