@@ -1,6 +1,6 @@
 # Project profile
 
-Read by the skills in `g:/SoftwareDev/Claude-Skills`. Values here are authoritative; anything
+Read by the skills in `g:/SoftwareDev/my-claude-skills`. Values here are authoritative; anything
 missing is detected from the repo.
 
 Verified 6 Sep 2026: identity via `git config --local`, `git branch --show-current` and
