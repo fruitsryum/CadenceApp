@@ -1,0 +1,45 @@
+name: check
+
+# The repo's own gate — `npm run check` is typecheck, lint, then jest — run on
+# every PR and on pushes to main. This is the same command /preflight runs
+# locally, so CI and the local gate cannot drift apart: there is one definition,
+# in package.json.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A PR branch would otherwise bill twice — once as `push`, once as
+# `pull_request`. Superseded runs on the same ref are cancelled, which is the
+# largest saving on a private repo's 2,000 free minutes when pushing often.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22 # package.json engines: >=22.13
+          cache: npm # the big per-run saving; Expo installs are heavy
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck, lint, test
+        run: npm run check
+
+# Not covered here, deliberately:
+#   - No native or EAS build. A JS-only gate can pass while a native dependency
+#     mismatch fails the real build; the profile's "Real native check" row names
+#     the EAS command that does prove it.
+#   - No e2e. That tier needs an emulator, which is the expensive and flaky part
+#     of GitHub-hosted CI and would eat the free minutes this job fits inside.
