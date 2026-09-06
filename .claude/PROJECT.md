@@ -1,19 +1,25 @@
 # Project profile
 
 Read by the skills in `g:/SoftwareDev/Claude-Skills`. Values here are authoritative; anything
-missing gets detected from the repo instead. Verified against the repo on 4 Sept 2026.
+missing is detected from the repo.
+
+Verified 6 Sep 2026: identity via `git config --local`, `git branch --show-current` and
+`git remote -v`; scripts and the Expo version from `package.json`; documents, and the absence of
+`eas.json`, `src/services/`, `src/store/` and `src/db/`, via `ls`; test invariants from
+`src/engine/__tests__/*.ts`; house rules from `.claude/docs/GUIDELINES.md`; the dev-server port
+from `npx expo start --help`.
 
 ## Identity
 
 | Key | Value |
 |---|---|
-| Product name | Cadence — **working title, not final**, and it collides on the App Store. Keep it out of the bundle identifier and user-facing copy until a name is picked (see REVIEW.md B1; Oftish recommended). |
+| Product name | Cadence — **a working title**, and it collides on the App Store. Keep it out of the bundle identifier and user-facing copy until a name is picked (REVIEW.md B1; Oftish recommended). |
 | Repo directory | `g:/SoftwareDev/CadenceApp` |
 | Owner | Carol (developer). Her brother originated the idea and owns templates, aliases and copy. |
-| Git author | `Carol` / `touyen4fun@gmail.com`, set repo-locally. The machine's global identity belongs to someone else — never read or write it. |
+| Git author | `Carol Tran` / `ctran.touyen@gmail.com`, set repo-locally 6 Sep 2026. Commits before that date carry the earlier `Carol` / `touyen4fun@gmail.com`; history is not rewritten. The machine's global identity is someone else's — leave it alone. |
 | Working branch | `main` |
 | Remote | `https://github.com/fruitsryum/CadenceApp.git` (private) |
-| Commit trailer | Whatever trailer the harness requires. Never pin a model version. |
+| Commit trailer | Use whatever trailer the harness supplies. |
 
 ## Documents
 
@@ -21,7 +27,7 @@ missing gets detected from the repo instead. Verified against the repo on 4 Sept
 |---|---|
 | Review sheet | `.claude/docs/REVIEW.md` |
 | Guidelines | `.claude/docs/GUIDELINES.md` |
-| Status file | `.claude/CLAUDE.md` |
+| Status file | `.claude/CLAUDE.md` — holds the dated status paragraph |
 | Research / findings | `.claude/docs/research/` |
 | Spec | `.claude/docs/engine-spec.md` — the engine contract, built test-first |
 | Feedback inbox | none |
@@ -35,42 +41,51 @@ Design brief (published artifact):
 
 | Key | Value |
 |---|---|
-| Single check script | `npm run check` — defined, and composes `npm run typecheck` (`tsc --noEmit`), `npm run lint` (`expo lint`) and `npm test` (`jest`) |
+| Single check script | `npm run check`, in `package.json`: `npm run typecheck` (`tsc --noEmit`), then `npm run lint` (`expo lint`), then `npm test` (`jest`). |
 | Scratch directory | not needed — the gate produces no build output |
-| Real native check | **none.** There is no `eas.json`; no native build is configured yet. Do not state a native-build caveat for this repo, and do not invent a command. |
+| Real native check | **none.** No `eas.json`, no native build configured; the preflight report has no native-check line for this repo. |
 
 ## Tests and coverage
 
 | Key | Value |
 |---|---|
 | Test command | `npm test` (`jest`, `jest-expo` preset) |
-| Projects / platforms | single project — do **not** apply the merged-across-projects rule here |
+| Projects / platforms | single project |
 | Coverage command | `npm test -- --coverage` |
-| Enforced thresholds | **none configured.** `package.json` sets only `{"preset": "jest-expo"}`. The engine's 100% line and branch coverage is a standard the project holds itself to, not a gate that fails. Treat a coverage target as a decision for Carol, not an existing rule. |
+| Enforced thresholds | **none.** `package.json` sets only `{"preset": "jest-expo"}`. The engine's 100% line and branch coverage is a standard the project holds to, not a gate that fails; setting a threshold is Carol's call. |
 | Coverage scope | not restricted by config |
-| Test conventions | Engine tests live in `src/engine/__tests__/` (7 files). The spec's worked numbers are literals **on purpose** so a tuning change fails loudly; the formulas are checked against `DEFAULT_TUNING` alongside. Property tests cover the invariants: due score monotone in time, next nudge never in the past, order-independence, JSON-safety under random tuning. |
+| Test file conventions | Engine tests live in `src/engine/__tests__/` (7 files, BDD-style `given/when/then` names). The spec's worked numbers are literals on purpose so a tuning change fails loudly; `DEFAULT_TUNING` is frozen, asserted at `helpers-and-clustering.test.ts:105`. Invariants under test: confidence stays in [0, 1] and spread within its clamps over random logs; `nextNudgeAt` is never in the past (`schedule-and-due.test.ts:287`, `feedback-and-actions.test.ts:357`); a settled feedback survives a JSON round-trip; `shouldNudge` never flips back to false as time advances; event order does not change the result, checked over all 24 orderings of a four-event log. |
 
 ## House rules
 
-What a fresh session would otherwise get wrong. From `.claude/docs/GUIDELINES.md` §2.
+What a fresh session would otherwise get wrong. From `.claude/docs/GUIDELINES.md` §1 for "never
+fake data" and §2 for the rest; the alert detail under the npm-audit rule is from
+`.claude/CLAUDE.md`.
 
-- **The engine is pure.** `src/engine/` never calls `Date.now`, `Math.random`, or `new Date`.
-  Every time-dependent function takes `now`. Deterministic, no mutation of inputs, JSON-safe
-  outputs — because the whole design rests on being able to replay and backtest it.
-- **One clock.** `src/services/clock.ts` is the only file that reads system time. The scheduler
-  reads it once per run.
+**About code that exists (`src/engine/`):**
+
+- **The engine is pure.** `src/engine/` never calls `Date.now`, `Math.random`, or `new Date`;
+  every time-dependent function takes `now`. Deterministic, inputs unmutated, outputs JSON-safe,
+  so any log can be replayed and backtested.
+- **Never fake data.** No sample completions, no invented history. Build `creditAt` only with
+  `completionFromNudge`.
+
+**Decided conventions for v1 code** (`src/services/`, `src/store/` and `src/db/` are absent as of
+6 Sep 2026; build to these):
+
+- **One clock.** `src/services/clock.ts` will be the only file that reads system time; the
+  scheduler reads it once per run.
 - **The log is the truth.** Completion and nudge-event tables are append-only; deletion and undo
-  are tombstones. No row is ever physically deleted, because the log is the training data.
-- **Parameterized SQL only.** Never string-build a statement. The JSON import is the one
-  untrusted input: validate against a schema, cap the size, reject non-finite numbers and
-  unknown kinds, import in one transaction.
+  write tombstones; every row stays, because the log is the training data.
+- **Migrations forward-only,** never edited once shipped, guarded by a schema-snapshot test.
+- **Parameterized SQL only.** The JSON import is the one untrusted input: validate against a
+  schema, cap the size, reject non-finite numbers and unknown kinds, import in one transaction.
+
+**Repo-wide:**
+
 - **Never `npm audit fix --force`.** The two open moderate alerts are known transitive Expo
   advisories cleared only by SDK 57 patch releases; the forced fix downgrades Expo.
 - **Generated `ios/` and `android/` are never committed.** Every native tweak is a config plugin.
-- **Never fake data.** No sample completions, no invented history. Build `creditAt` only with
-  `completionFromNudge`.
-- **Migrations are forward-only** and never edited once shipped, guarded by a schema-snapshot
-  test.
 - LF line endings, enforced by `.gitattributes`.
 
 ## Platform
@@ -78,6 +93,6 @@ What a fresh session would otherwise get wrong. From `.claude/docs/GUIDELINES.md
 | Key | Value |
 |---|---|
 | Stack and version | Expo SDK 57 (`expo ~57.0.18`), React Native, TypeScript strict |
-| Versioned docs to read before platform code | `https://docs.expo.dev/versions/v57.0.0/` — read the exact versioned page for the module in question before writing any notifications, SQLite, router, config-plugin or native-build code. The pure engine and its tests do not need this. |
+| Versioned docs to read before platform code | `https://docs.expo.dev/versions/v57.0.0/` — the exact versioned page for the module in question. The pure engine and its tests need none. |
 | Install command | `npm install` |
-| Dev server port | not applicable — no web build is driven here |
+| Dev server port | 8081 — Expo's default (`expo start --help`), pinned nowhere in the repo. `npm run web` is `expo start --web`. |
