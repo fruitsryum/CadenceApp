@@ -16,7 +16,7 @@ from `npx expo start --help`.
 | Product name | Cadence — **a working title**, and it collides on the App Store. Keep it out of the bundle identifier and user-facing copy until a name is picked (REVIEW.md B1; Oftish recommended). |
 | Repo directory | `g:/SoftwareDev/CadenceApp` |
 | Owner | Carol (developer). Her brother originated the idea and owns templates, aliases and copy. |
-| Git author | `Carol Tran` / `ctran.touyen@gmail.com`, set repo-locally 6 Sep 2026. Commits before that date carry the earlier `Carol` / `touyen4fun@gmail.com`; history is not rewritten. The machine's global identity is someone else's — leave it alone. |
+| Git author | `Carol Tran` / `ctran.touyen@gmail.com`, set repo-locally 6 Sep 2026 — verified in `git config --local` that day. **Every commit through `de4a390` (18 of them) was authored `fruitsryum` / `110247054+fruitsryum@users.noreply.github.com`**, including `de4a390` itself, which was made before the identity was set; history is not rewritten. No commit here has ever carried `touyen4fun@gmail.com`. The machine global identity is someone else's — leave it alone. |
 | Working branch | `main` |
 | Remote | `https://github.com/fruitsryum/CadenceApp.git` (private) |
 | Commit trailer | Use whatever trailer the harness supplies. |
