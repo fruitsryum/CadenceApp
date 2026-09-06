@@ -16,7 +16,7 @@ from `npx expo start --help`.
 | Product name | Cadence — **a working title**, and it collides on the App Store. Keep it out of the bundle identifier and user-facing copy until a name is picked (REVIEW.md B1; Oftish recommended). |
 | Repo directory | `g:/SoftwareDev/CadenceApp` |
 | Owner | Carol (developer). Her brother originated the idea and owns templates, aliases and copy. |
-| Git author | `Carol Tran` / `ctran.touyen@gmail.com`, set repo-locally 6 Sep 2026 — verified in `git config --local` that day. **Every commit through `de4a390` (18 of them) was authored `fruitsryum` / `110247054+fruitsryum@users.noreply.github.com`**, including `de4a390` itself, which was made before the identity was set; history is not rewritten. No commit here has ever carried `touyen4fun@gmail.com`. The machine global identity is someone else's — leave it alone. |
+| Git author | `fruitsryum` / `110247054+fruitsryum@users.noreply.github.com`, set repo-locally and **decided on 6 Sep 2026** — it matches the GitHub account that owns this repo. Every commit in the history is authored this way except `501990e`, which briefly used `Carol Tran` before the decision was made. Earlier wording claiming `Carol Tran` / `ctran.touyen@gmail.com` was set here, and that older commits carried `touyen4fun@gmail.com`, was wrong on both counts: no commit has ever carried either address. The sibling repo IWantThePoints uses `Carol Tran` deliberately; these differ on purpose. The machine global identity is someone else's — leave it alone. |
 | Working branch | `main` |
 | Remote | `https://github.com/fruitsryum/CadenceApp.git` (private) |
 | Commit trailer | Use whatever trailer the harness supplies. |
