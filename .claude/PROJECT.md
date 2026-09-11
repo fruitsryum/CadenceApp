@@ -3,7 +3,7 @@
 Read by the skills in `g:/SoftwareDev/my-claude-skills`. Values here are authoritative; anything
 missing is detected from the repo.
 
-Verified 6 Sep 2026: identity via `git config --local`, `git branch --show-current` and
+Handbook row added 11 Sep 2026. Otherwise verified 6 Sep 2026: identity via `git config --local`, `git branch --show-current` and
 `git remote -v`; scripts and the Expo version from `package.json`; documents, and the absence of
 `eas.json`, `src/services/`, `src/store/` and `src/db/`, via `ls`; test invariants from
 `src/engine/__tests__/*.ts`; house rules from `.claude/docs/GUIDELINES.md`; the dev-server port
@@ -25,6 +25,7 @@ from `npx expo start --help`.
 
 | Key | Path |
 |---|---|
+| Handbook | `HANDBOOK.md` — repo root, beside the README: the document a developer follows with no AI in the loop |
 | Review sheet | `.claude/docs/REVIEW.md` |
 | Guidelines | `.claude/docs/GUIDELINES.md` |
 | Status file | `.claude/CLAUDE.md` — holds the dated status paragraph |

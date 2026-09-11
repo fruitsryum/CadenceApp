@@ -42,7 +42,7 @@ specification, formulas and test plan are in [.claude/docs/engine-spec.md](.clau
 
 ```bash
 npm install
-npm test        # engine tests (309, seven suites)
+npm test        # engine tests (313, seven suites)
 npm run check   # typecheck + lint + test, all green before a commit
 npx expo start  # dev server
 ```
@@ -53,6 +53,8 @@ so plan one as soon as the scheduler exists. Remote push is not used at all.
 
 ## Where things are
 
+- [HANDBOOK.md](HANDBOOK.md) — how to run, test and continue this project, every
+  decision with its reason, and what is half-finished. Start here.
 - `.claude/docs/REVIEW.md` — the founders' answer sheet and to-do checklist
 - `.claude/docs/engine-spec.md` — the engine contract
 - `.claude/docs/GUIDELINES.md` — product principles and engineering conventions
