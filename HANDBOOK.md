@@ -61,7 +61,7 @@ All results below are from 11 September 2026 on Windows 10, Node v24.18.0, npm 1
 
 | Command | What it does | Result, 11 Sep 2026 |
 |---|---|---|
-| `npm install` | Installs dependencies | Succeeded. Until 11 Sep it added three `engines` lines to `package-lock.json` on every run, because the lockfile was never regenerated after `engines` was added to `package.json` on 2 September. The lockfile has now been regenerated; **once that regeneration is committed**, `npm install` leaves the tree clean. Until then `git status` still shows those three lines. |
+| `npm install` | Installs dependencies | Succeeded, and leaves the tree clean. Until 11 Sep it added three `engines` lines to `package-lock.json` on every run, because the lockfile was never regenerated after `engines` was added to `package.json` on 2 September; the regenerated lockfile shipped in the same commit that added this file. If `git status` shows a dirty lockfile now, the cause is something else. |
 | `npm test` | Jest, all engine suites | **Pass** — 7 suites, 313 tests, ~1.7 s |
 | `npm run typecheck` | `tsc --noEmit` | **Pass** — exit 0, no output |
 | `npm run lint` | `expo lint` | **Pass** — exit 0, no findings |
@@ -170,10 +170,11 @@ forever. `.claude/docs/engine-spec.md` §4 has the formulas.
   Done would be: the four screens in §J of the review sheet mocked, then built.
 - **The name.** Two rounds of candidates have been checked against both app stores and the
   `.app`/`.com` registries and written into review sheet B1 — ten plain words and phrases on
-  3 September, twenty coined and invented words on 11 September. Almost everything short is taken:
-  only **Oftish** (round one) has both `.app` and `.com` free, and round two's four clean names
-  (Oftin, Whenso, Nellow, Solsta) all have `.com` gone. None is chosen; the "Your pick" line is
-  still blank. Done would be: a name picked, a trademark search run at
+  3 September, twenty-seven coined and invented words on 11 September. Almost everything short is
+  taken. **Two candidates are clean on both storefronts and both domains: Oftish and About Due**;
+  the choice between them is taste, not availability. Round two added no fully clean name — its
+  four (Oftin, Whenso, Nellow, Solsta) all have `.com` gone. None is chosen; the "Your pick" line
+  is still blank. Done would be: a name picked, a trademark search run at
   <https://tmsearch.uspto.gov>, and `app.json`'s `name`, `slug` and `scheme` plus `package.json`'s
   `name` all changed before the first device build.
 
@@ -226,7 +227,7 @@ are summarised here because a clone alone would otherwise lose them.
 **Still open**, by number in the review sheet: **B1** (the name) and **B2** (bundle identifier),
 both blocking the first device build; **B3–B6**, **B8–B11** (product shape, some with a
 recommendation awaiting confirmation); **G5** (three small items: the backtest harness, a
-`RangeError` for a non-finite `now`, and where the D7 ratings are stored — its fourth bullet is
+`RangeError` for a non-finite `now`, and where the D7 ratings are stored — its second bullet is
 the name, listed above as B1); **I1–I13**, thirteen
 wiring-and-default questions from the 3 September re-review, of which **I1** (which completions
 count as "from a nudge"), **I2** (a doing that spans a weekend) and **I6** (the button labels)
