@@ -6,7 +6,7 @@ How this app gets built. Loaded into every Claude session via `.claude/CLAUDE.md
 
 1. **The laundry moment is the north star.** A nudge that is right *and* welcome. Every feature exists to earn the right to send that notification. When in doubt, ask "does this make a nudge more right or more welcome?"
 2. **Logging must cost one tap.** Never a confirmation dialog; offer Undo instead. The completion log is the training data, and friction rots it.
-3. **Quiet by default.** At most one inline hint at a time, never a dialog for a suggestion, never stacked prompts. At most three individual nudges per morning, then a digest. Repeat nudges back off and go quiet; they never escalate. No app-icon badge. Carol's rule: don't inundate people with micro-tasks, in the app or in questions to her.
+3. **Quiet by default.** At most one inline hint at a time, never a dialog for a suggestion, never stacked prompts. At most three individual nudges per morning, then a digest. Repeat nudges back off and go quiet; they never escalate. No app-icon badge. Carol's rule: don't inundate the app's users with micro-tasks. (Questions to Carol follow §3 instead.)
 4. **Honest confidence.** Copy hedges when the estimate is thin ("Been about 9 days — laundry?") and states only when the evidence is strong ("Laundry day"). Percentages stay behind "Show the numbers." Never assert on thin data; Todoist retired Smart Schedule for exactly that.
 5. **Explain, don't decorate.** Every nudge can show its work in one sentence. Structural devices (sections, numbers, pills) must encode something true about the content.
 6. **Learned, not locked.** No fixed calendar schedules in v1. A seed is a starting guess that fades out; "Not yet" teaches slower; Snooze is "yes, but not now" and teaches nothing (decided 2 Sept); doing it early teaches faster; doing it when asked confirms; Skip restarts the cycle without teaching anything.
@@ -34,7 +34,8 @@ How this app gets built. Loaded into every Claude session via `.claude/CLAUDE.md
 
 ## 3. Working with Carol
 
-- **Ask at forks, with a recommendation.** When there is a real product choice or an opportunity she might not have seen, ask; put the recommended option first. Batch questions (at most four at a time) rather than trickling them.
+- **Never assume an ambiguity** (Carol, 7 Dec 2026). Any choice with more than one reasonable answer is hers: product, design, copy, how to read her request, and internal code choices too. A sensible default is still a question, asked with the default as the recommendation, recommended option first. Work that does not depend on the answer carries on.
+- **Questions go on the answer page**, https://claude.ai/artifact/RDJ3khW8r8jvjCw1CCo6oQ (source `.claude/docs/answer-page.html`), where Carol and her brother tap answers that save by themselves; the `review-sheet` skill adds them there and in REVIEW.md, reads the answers back, and copies them into REVIEW.md, which stays the record. Chat (at most four at a time) is only for a question the work in progress cannot continue without.
 - **Record decisions, don't reopen them.** Decisions live in the design brief and `.claude/docs/REVIEW.md`. If something already decided seems wrong, say why once and let her decide.
 - **Keep the brief in sync.** When the design changes, update the published brief and `.claude/docs/REVIEW.md` in the same session.
 - **Start of session:** read `.claude/docs/REVIEW.md` for her answers and the checklist, then `.claude/CLAUDE.md` for status, then continue from "next step."

@@ -1,0 +1,328 @@
+<title>Cadence Answer Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Instrument+Sans:wght@500;600;700&display=swap">
+<style>
+/* VOICE everyday: a family answer sheet, calm and quick
+   IDEA a paper answer sheet, made tappable
+   PICTURE a tally strip: one square per open question, per person, filling as they answer
+   COLOUR white ground, ink, denim for chosen answers, linen panels, rust for "discuss"
+   TYPE Instrument Sans + Atkinson Hyperlegible
+   LAYOUT title and tally across the top; one column of question cards below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14171b);--ink:light-dark(#1f252b,#e8e6e1);--muted:light-dark(#5c6068,#a3a7ae);--denim:light-dark(#2e5486,#8fb0dc);--on-denim:light-dark(#ffffff,#0f1620);--denim-fill:light-dark(#dee6f1,#22324a);--linen:light-dark(#f4f1ea,#1d2126);--rule:light-dark(#d6d0c4,#353a41);--rust:light-dark(#b4441b,#f0a07c);--rust-fill:light-dark(#f8e4da,#3a2419)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:40px 20px;border-bottom:2px solid var(--ink)}
+h1,h2,h3{font-family:"Instrument Sans","Helvetica Neue",Arial,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,6vw,46px);font-weight:700}
+h2{font-size:26px;font-weight:700;margin:44px 0 6px}
+h3{font-size:19px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 10px;max-width:66ch}
+.lede{font-size:17px;margin-top:12px}
+.small{font-size:14px;color:var(--muted)}
+.tally{margin-top:20px;display:grid;gap:8px}
+.trow{display:grid;grid-template-columns:minmax(6em,10em) 1fr auto;gap:12px;align-items:center}
+.trow b{font-family:"Instrument Sans",sans-serif;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sq{display:flex;flex-wrap:wrap;gap:4px}
+.sq i{width:16px;height:16px;border:1.5px solid var(--rule);border-radius:3px}
+.sq i.on{background:var(--denim);border-color:var(--denim)}
+.sq i.gap{border:0;width:8px}
+.trow span{font-size:14px;color:var(--muted);white-space:nowrap}
+.status{margin-top:14px;padding:10px 14px;background:var(--linen);font-size:14px;border-left:4px solid var(--denim)}
+.status.warn{border-color:var(--rust)}
+.part{color:var(--muted);margin-bottom:8px}
+.q{padding:22px 0;border-bottom:1px solid var(--rule)}
+.qn{font-family:"Instrument Sans",sans-serif;color:var(--denim);font-weight:700;font-size:15px}
+.who{font-size:13px;color:var(--rust);font-weight:700;margin-left:6px}
+.why{color:var(--muted)}
+.opts{display:grid;gap:8px;margin:12px 0 10px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+.opt:hover{border-color:var(--denim)}
+.opt:focus-visible,.mini:focus-visible,.btn:focus-visible{outline:3px solid var(--denim);outline-offset:2px}
+.opt[aria-pressed=true]{background:var(--denim-fill);border-color:var(--denim);box-shadow:inset 4px 0 0 var(--denim)}
+.opt strong{font-family:"Instrument Sans",sans-serif;font-weight:600}
+.opt small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+.rec{font-size:12px;font-weight:700;color:var(--denim);margin-left:6px;white-space:nowrap}
+.note,textarea{width:100%;font:16px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:6px;padding:9px 12px}
+textarea{min-height:150px;resize:vertical}
+.note:focus,textarea:focus{outline:none;border-color:var(--denim)}
+.others{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;background:var(--linen);border-radius:12px;padding:3px 10px}
+.chip.d{background:var(--rust-fill);color:var(--rust)}
+.otext{margin-top:10px;font-size:14px;background:var(--linen);padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.otext b{display:block;font-family:"Instrument Sans",sans-serif}
+.notif{background:var(--linen);border-radius:12px;padding:12px 16px;margin:12px 0;max-width:420px}
+.notif .app{font-size:12px;color:var(--muted)}
+.notif .t{font-family:"Instrument Sans",sans-serif;font-weight:700;font-size:17px}
+.notif .b{font-size:14px;color:var(--muted)}
+.notif .btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.notif .btns span{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:3px 12px;font-size:14px}
+.items{display:grid;gap:0;margin:10px 0}
+.item{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
+.item p{margin:0;font-size:15px}
+.item .k{font-family:"Instrument Sans",sans-serif;font-weight:700;color:var(--denim);margin-right:6px}
+.pair{display:flex;gap:6px}
+.mini{font:600 14px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+.mini[aria-pressed=true]{background:var(--denim);border-color:var(--denim);color:var(--on-denim)}
+.mini.dis[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:var(--on-denim)}
+.item .others{grid-column:1/-1;margin-top:0}
+.btn{font:600 15px "Instrument Sans",sans-serif;background:var(--denim);color:var(--on-denim);border:0;border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--denim);border:1.5px solid var(--denim)}
+details.decided{margin-top:40px;border-top:2px solid var(--ink);padding-top:14px}
+details.decided summary{font:700 20px "Instrument Sans",sans-serif;cursor:pointer;min-height:44px}
+.dl{padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.dl b{font-family:"Instrument Sans",sans-serif}
+footer{padding-block:32px 56px}
+#copyout{margin-top:12px}
+@media(max-width:600px){.item{grid-template-columns:1fr}.trow{grid-template-columns:minmax(5em,7em) 1fr}.trow span{grid-column:2}}
+</style>
+
+<header class="wrap">
+  <h1>Cadence: questions for you two</h1>
+  <p class="lede">Tap an answer and it saves by itself; you can each see the other's picks. New questions appear here as they come up, and answered ones move to "Already decided" at the bottom. Skip anything you have no opinion on.</p>
+  <div class="tally" id="tally"></div>
+  <div class="status" id="status">Connecting…</div>
+</header>
+
+<main class="wrap" id="form"></main>
+
+<footer class="wrap">
+  <h3>Can't save here?</h3>
+  <p class="small" id="copyhelp">If the box at the top says your answers aren't saving, copy them and send them in a message.</p>
+  <button class="btn ghost" id="copy" type="button">Copy my answers</button>
+  <span class="small" id="copymsg"></span>
+  <textarea id="copyout" hidden readonly></textarea>
+  <p class="small" style="margin-top:20px">Working title "Cadence". Everyone who can open this page sees what you choose and roughly when.</p>
+</footer>
+
+<script>
+{
+/* ===== QUESTIONS: edit only this block when adding or closing questions =====
+   PAGE.owner   who answers reach ("send them to …").
+   PAGE.parts   section headings, in order; each question names its part by index.
+   Q[].id       stable forever: answers are stored under it. Never rename or reuse one.
+   Q[].ref      the review-sheet number shown on the card (B1, I6); defaults to id.
+   Q[].type     choice (opts) | text (long) | line (short) | list (items, each "As recommended" / "Discuss").
+   Q[].done     the decision text once applied to the review sheet; the question moves to "Already decided".
+   Options: v (stored value), l (label), d (one line), rec:1 marks the recommendation (list it first). */
+const PAGE = {owner:'Carol', parts:[
+ {title:'For both of you', sub:'Plain questions; no wrong answers.'},
+ {title:'For Carol', sub:'Build decisions from REVIEW.md. "As recommended" is a complete answer.'}]};
+const Q = [
+ {part:0,id:'name',ref:'B1',type:'choice',title:'Which name?',why:'"Cadence" is taken several times over on the App Store. Two names are free on both app stores and both web addresses; the other two lost their .com.',opts:[
+  {v:'oftish',l:'Oftish',d:'Things you do often-ish. A made-up word: easy to own and to search for. Some people will read it "off-ish".',rec:1},
+  {v:'aboutdue',l:'About Due',d:'Plain words: "Laundry is about due." Clear at once, but harder to find in search, and it sits next to a popular app called Due.'},
+  {v:'oftin',l:'Oftin',d:'"Often" bent by one letter. People who hear it may type "often".'},
+  {v:'whenso',l:'Whenso',d:'From "whensoever". Gentle, a little old-fashioned.'},
+  {v:'more',l:'None of these',d:'Try another round of names.'}],note:'A name of your own, or why'},
+ {part:0,id:'labels',ref:'I6',type:'choice',title:'What should the notification buttons say?',why:'One button means "you asked too early, wait longer next time". The other means "yes, just not right now" and changes nothing. In everyday English "Not yet" sounds like the second one but would do the first.',notif:true,opts:[
+  {v:'toosoon',l:'Too soon · Later',d:'Says what each one does.',rec:1},
+  {v:'notyet',l:'Not yet · Snooze',d:'The current draft.'},
+  {v:'other',l:'Something else',d:'Write it in the note.'}],note:'Your wording'},
+ {part:0,id:'when',ref:'I7',type:'choice',title:'When do you usually get to chores?',why:'The app checks in once a day. It says 9:00 now, but at 9 on a weekday nobody has done the laundry yet.',opts:[
+  {v:'morning',l:'Mornings'},{v:'evening',l:'Evenings'},{v:'weekend',l:'Weekends'},{v:'varies',l:'It varies'}]},
+ {part:0,id:'things',ref:'B3–B4',type:'text',title:'Your recurring things, roughly',why:'One per line: what, how often, when you last did it. Rough is the point; "no idea" is a fine answer. These become the starter list and the first test data.',ph:'Laundry, about weekly, last Sunday\nChange the sheets, every 2 weeks, no idea\nCall Mum, every couple of weeks, Friday'},
+ {part:0,id:'owner',ref:'B5',who:"Carol's brother",type:'choice',title:'Do you want to own the words and the starter list?',why:'That means about forty common chores, each with a rough how-often and the other names people use for it ("wash clothes" means Laundry), the wording of the notifications, and a one-line note each week while you test.',opts:[
+  {v:'yes',l:'Yes'},{v:'partly',l:'Partly',d:'Say which part in the note.'},{v:'no',l:'No'}],note:'Which part'},
+ {part:0,id:'smstest',ref:'I11',type:'choice',title:'Try a two-week text-message test before the app exists?',why:'You each list six chores. Every morning Carol runs the real learning engine and texts you what the app would have said. You reply done, too soon, or later. About a minute a day for you, and it shows whether the nudges feel right before months of building.',opts:[
+  {v:'yes',l:"Yes, I'm in",rec:1},{v:'later',l:'Wait until there is an app'},{v:'no',l:'No'}]},
+ {part:0,id:'mockups',ref:'J',type:'choice',title:'Pick from screen designs before building?',why:"Claude would draw two or three versions of four screens: Today, the notification, a task's details, and first-time setup. You pick and scribble on them. The other way is to build straight away and adjust on the phone.",opts:[
+  {v:'designs',l:'Yes, designs first'},{v:'build',l:'Build first, adjust on the phone'}]},
+ {part:1,id:'I1',type:'choice',title:'Which Done counts as answering the nudge?',why:'The nudge fires at 9:00; the laundry gets done at 19:00 from the Today row. Counting that as self-started drifts a weekly task to 11 days over half a year.',opts:[
+  {v:'state',l:'By state',d:'Any Done while a nudge is out (or the task is due) counts, whatever was tapped.',rec:1},
+  {v:'surface',l:'By surface',d:'Only taps on the notification or the in-app banner; accept the drift.'}]},
+ {part:1,id:'I2',type:'choice',title:'Laundry over two days, or logged per load',why:'Today a Saturday load plus a Sunday load teaches "every 3.5 days"; three loads a weekend teaches "every 0.83 days". The one real engine weakness found.',opts:[
+  {v:'p75',l:'75th-percentile merge window',d:'Seed-derived until there are four gaps. Fixes all three cases in the prototype; four new tests.',rec:1},
+  {v:'keep',l:'Keep the rule',d:'The laundry template says "tap once per wash day".'}]},
+ {part:1,id:'restI',ref:'I',type:'list',title:'The rest of section I',why:'Each line is the recommendation from REVIEW.md. Tap Discuss on any you want to talk through.',items:[
+  ['I3','Drop a starting guess that is off by more than 2.5× once a real gap exists; the Why card offers "Update the guess?"'],
+  ['I4','Daily and two-day tasks: the check-in slot can pull back to the same morning, so dailies are not nudged every other day.'],
+  ['I5','After two skips in a row, hint "Pause until spring?"; resuming restarts the cycle.'],
+  ['I7','Snooze on a notification means tonight or this weekend, not tomorrow at 9:00.'],
+  ['I8','The Android widget, if it ships, only shows; a tap opens Today.'],
+  ['I9','"Still on your list?" rides on digests and the weekly catch-all, plus at most one a week per task.'],
+  ['I10','First run adds "A few days ago", renames Skip to "Can\'t remember", and only the top three due tasks notify the first morning.'],
+  ['I12','Task groups stay open until one passes six tasks; Bulk log waits for v1.1 unless the log-only week shows a need.'],
+  ['I13','No due-score bar on rows until the Today mockup settles it.']]},
+ {part:1,id:'G5',type:'list',title:'Small build items',why:'Also recommendations.',items:[
+  ['G5a','Build the backtest harness first in v1 (about 2 hours; it is also the Stats screen\'s error metric).'],
+  ['G5b','The engine throws a RangeError on a non-finite "now": one line and one test.'],
+  ['G5c','A nudge_ratings table in the first migration, for the early / on time / late ratings.']]},
+ {part:1,id:'bundle',ref:'B2',type:'choice',title:'Bundle identifier',why:'It looks like com.yoursurname.oftish. Changing it later means everyone reinstalls.',opts:[
+  {v:'derive',l:'Derive it from my surname and the name',rec:1},{v:'own',l:"I'll write it in the note"}],note:'Bundle identifier'},
+ {part:1,id:'phone',ref:'B6',type:'line',title:"Your boyfriend's phone",why:'Brand and Android version. Android 13 and later ask for notification permission; Samsung and Xiaomi need a battery exemption for reliable reminders.',ph:'e.g. Pixel 8, Android 16'},
+ {part:1,id:'count',ref:'B9',type:'choice',title:'How many tasks do you each expect to keep?',why:'Past about 40 the Tasks screen needs search.',opts:[
+  {v:'10',l:'About 10'},{v:'40',l:'About 40'},{v:'100',l:'100 or more'}]},
+ {part:1,id:'go',type:'choice',title:'Ready for Claude to start building?',why:'Storage and the scheduler need only I1 and G5 from this page; the name is needed only for the first phone build.',opts:[
+  {v:'now',l:'Yes, start now',rec:1},{v:'afterdesigns',l:'After the designs'},{v:'wait',l:'Not yet'}]}
+];
+/* ===== END OF QUESTIONS ===== */
+
+const OPEN = Q.filter(q => !q.done), DONE = Q.filter(q => q.done);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'answer-page-draft:' + document.title;
+let mine = {}, others = {}, uid = null, db = null, user = null, canSave = false, dirty = false, saving = false, again = false, timer = null, adopted = false;
+try { mine = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { mine = {}; }
+document.getElementById('copyhelp').textContent = `If the box at the top says your answers aren't saving, copy them and send them to ${PAGE.owner} in a message.`;
+
+function qHTML(q) {
+  const head = `<div class="qn">${esc(q.ref || q.id)}${q.who ? `<span class="who">for ${esc(q.who)}</span>` : ''}</div><h3>${esc(q.title)}</h3><p class="why">${esc(q.why)}</p>`;
+  let body = '';
+  if (q.notif) body += `<div class="notif" aria-hidden="true"><div class="app">Cadence · 9:00</div><div class="t">Probably time for laundry</div><div class="b">Last done 8 days ago · usually about a week</div><div class="btns"><span>Done</span><span>Too soon</span><span>Later</span></div></div>`;
+  if (q.type === 'choice') {
+    body += `<div class="opts">${q.opts.map(o => `<button type="button" class="opt" data-q="${esc(q.id)}" data-v="${esc(o.v)}" aria-pressed="false"><strong>${esc(o.l)}</strong>${o.rec ? '<span class="rec">Recommended</span>' : ''}${o.d ? `<small>${esc(o.d)}</small>` : ''}</button>`).join('')}</div>`;
+    if (q.note) body += `<input class="note" data-note="${esc(q.id)}_note" placeholder="${esc(q.note)} (optional)">`;
+  } else if (q.type === 'text') {
+    body += `<textarea data-note="${esc(q.id)}" placeholder="${esc(q.ph || '')}"></textarea>`;
+  } else if (q.type === 'line') {
+    body += `<input class="note" data-note="${esc(q.id)}" placeholder="${esc(q.ph || '')}">`;
+  } else if (q.type === 'list') {
+    body += `<div class="items">${q.items.map(([k, t]) => `<div class="item"><p><span class="k">${esc(k)}</span>${esc(t)}</p><div class="pair"><button type="button" class="mini" data-q="${esc(k)}" data-v="ok" aria-pressed="false">As recommended</button><button type="button" class="mini dis" data-q="${esc(k)}" data-v="discuss" aria-pressed="false">Discuss</button></div><div class="others" data-o="${esc(k)}"></div></div>`).join('')}</div><button type="button" class="btn ghost" data-all="${esc(q.id)}">Mark the rest as recommended</button>`;
+  }
+  return `<section class="q" data-qs="${esc(q.id)}">${head}${body}<div class="others" data-o="${esc(q.id)}"></div></section>`;
+}
+
+const form = document.getElementById('form');
+form.innerHTML = PAGE.parts.map((p, i) => {
+  const qs = OPEN.filter(q => q.part === i);
+  return qs.length ? `<h2>${esc(p.title)}</h2><p class="part">${esc(p.sub)}</p>${qs.map(qHTML).join('')}` : '';
+}).join('') + (OPEN.length ? '' : '<h2>Nothing open right now</h2><p class="part">New questions will appear here.</p>')
+  + (DONE.length ? `<details class="decided"><summary>Already decided (${DONE.length})</summary>${DONE.map(q => `<div class="dl"><b>${esc(q.ref || q.id)} · ${esc(q.title)}</b><br>${esc(q.done)}</div>`).join('')}</details>` : '');
+
+const byAttr = (a, v) => [...form.querySelectorAll(`[${a}]`)].find(el => el.getAttribute(a) === v);
+function fillInputs() { form.querySelectorAll('[data-note]').forEach(el => { el.value = mine[el.dataset.note] || ''; }); }
+function answered(d, q) {
+  if (q.type === 'list') return q.items.every(([k]) => d[k]);
+  if (q.type === 'choice') return !!d[q.id];
+  return !!(d[q.id] && String(d[q.id]).trim());
+}
+function paintMine() {
+  form.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', String(mine[b.dataset.q] === b.dataset.v)));
+  renderTally();
+}
+function label(q, v) { const o = q.opts && q.opts.find(o => o.v === v); return o ? o.l : v; }
+
+async function renderTally() {
+  const t = document.getElementById('tally');
+  const ids = Object.keys(others);
+  let names = {};
+  if (user && ids.length) { try { names = await user.profiles(ids); } catch (e) { names = {}; } }
+  const row = (name, d) => {
+    let n = 0, last = null;
+    const sq = OPEN.map(q => { const on = answered(d, q); if (on) n++; const g = last !== null && q.part !== last ? '<i class="gap"></i>' : ''; last = q.part; return g + `<i class="${on ? 'on' : ''}"></i>`; }).join('');
+    const r = document.createElement('div'); r.className = 'trow';
+    const b = document.createElement('b'); b.textContent = name;
+    const s = document.createElement('div'); s.className = 'sq'; s.innerHTML = sq;
+    const c = document.createElement('span'); c.textContent = `${n} of ${OPEN.length}`;
+    r.append(b, s, c); return r;
+  };
+  const rows = [row('You', mine)];
+  ids.forEach(id => rows.push(row((names[id] && names[id].name) || 'Someone', others[id])));
+  t.replaceChildren(...rows);
+  renderOthers(names);
+}
+
+function renderOthers(names) {
+  form.querySelectorAll('.others').forEach(el => el.replaceChildren());
+  form.querySelectorAll('.otext').forEach(el => el.remove());
+  Object.keys(others).forEach(id => {
+    const d = others[id], who = (names[id] && names[id].name) || 'Someone';
+    OPEN.forEach(q => {
+      if (q.type === 'choice' && d[q.id]) {
+        const c = document.createElement('span'); c.className = 'chip';
+        c.textContent = `${who}: ${label(q, d[q.id])}${d[q.id + '_note'] ? ' (' + String(d[q.id + '_note']).slice(0, 120) + ')' : ''}`;
+        byAttr('data-o', q.id).append(c);
+      } else if ((q.type === 'text' || q.type === 'line') && d[q.id] && String(d[q.id]).trim()) {
+        const box = document.createElement('div'); box.className = 'otext';
+        const b = document.createElement('b'); b.textContent = who;
+        box.append(b, document.createTextNode(String(d[q.id]).slice(0, 4000)));
+        byAttr('data-qs', q.id).append(box);
+      } else if (q.type === 'list') {
+        q.items.forEach(([k]) => { if (d[k]) {
+          const c = document.createElement('span'); c.className = 'chip' + (d[k] === 'discuss' ? ' d' : '');
+          c.textContent = `${who}: ${d[k] === 'discuss' ? 'Discuss' : 'As recommended'}`;
+          byAttr('data-o', k).append(c);
+        } });
+      }
+    });
+  });
+}
+
+const SAVED = `Saved. ${PAGE.owner} and Claude can see your answers.`;
+function setStatus(text, warn) { const s = document.getElementById('status'); s.textContent = text; s.classList.toggle('warn', !!warn); }
+function changed() {
+  try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
+  paintMine();
+  if (!canSave) return;
+  dirty = true; setStatus('Saving…');
+  clearTimeout(timer); timer = setTimeout(save, 700);
+}
+async function save() {
+  if (saving) { again = true; return; }
+  saving = true; dirty = false;
+  try {
+    await db.doc('answers/' + uid).set(Object.assign({}, mine));
+    setStatus(SAVED);
+  } catch (e) {
+    if (e && e.code === 'invalid_argument') { canSave = false; setStatus(`Your answers aren't saving on this page (it may be shared with you read-only). Use "Copy my answers" at the bottom and send them to ${PAGE.owner}.`, true); }
+    else setStatus('Could not save just now; it will try again on your next change.', true);
+  }
+  saving = false;
+  if (again) { again = false; save(); }
+}
+
+form.addEventListener('click', e => {
+  const all = e.target.closest('[data-all]');
+  if (all) { const q = Q.find(q => q.id === all.dataset.all); q.items.forEach(([k]) => { if (!mine[k]) mine[k] = 'ok'; }); changed(); return; }
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  mine[b.dataset.q] = mine[b.dataset.q] === b.dataset.v ? '' : b.dataset.v;
+  changed();
+});
+form.addEventListener('input', e => {
+  const el = e.target.closest('[data-note]'); if (!el) return;
+  mine[el.dataset.note] = el.value.slice(0, 4000); changed();
+});
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const lines = [document.title];
+  OPEN.forEach(q => {
+    if (q.type === 'list') { q.items.forEach(([k]) => { if (mine[k]) lines.push(`${k}: ${mine[k] === 'discuss' ? 'Discuss' : 'As recommended'}`); }); return; }
+    const v = q.type === 'choice' ? (mine[q.id] ? label(q, mine[q.id]) : '') : (mine[q.id] || '');
+    const n = mine[q.id + '_note'] ? ` (${mine[q.id + '_note']})` : '';
+    if (v || n) lines.push(`${q.ref || q.id}. ${q.title}: ${v}${n}`);
+  });
+  const text = lines.join('\n');
+  const msg = document.getElementById('copymsg'), out = document.getElementById('copyout');
+  try { await navigator.clipboard.writeText(text); msg.textContent = ` Copied. Paste it into a message to ${PAGE.owner}.`; }
+  catch (err) { out.hidden = false; out.value = text; out.select(); msg.textContent = ' Select the text below and copy it.'; }
+});
+
+fillInputs(); paintMine();
+
+(async () => {
+  const fail = setTimeout(() => { if (!canSave) setStatus('Can\'t reach the shared answers yet. Your taps are kept in this browser; use "Copy my answers" if this doesn\'t clear.', true); }, 10000);
+  try {
+    [db, user] = await Promise.all([window.claude?.use?.('db') ?? null, window.claude?.use?.('user') ?? null]);
+    uid = user ? await user.id() : null;
+  } catch (e) { db = null; }
+  if (!db || !uid) { clearTimeout(fail); setStatus('Sign in to claude.ai to save answers here. Until then your taps stay in this browser; use "Copy my answers" to send them.', true); return; }
+  canSave = true;
+  db.collection('answers').onSnapshot(snap => {
+    clearTimeout(fail);
+    const next = {};
+    snap.docs.forEach(d => {
+      if (d.id === uid) {
+        if (!adopted) { adopted = true; if (!dirty) { mine = Object.assign({}, mine, d.data()); fillInputs(); paintMine(); } }
+      } else next[d.id] = d.data() || {};
+    });
+    if (!adopted) { adopted = true; if (Object.values(mine).some(Boolean)) changed(); }
+    others = next;
+    if (!snap.metadata.fromCache && !dirty && !saving) setStatus(snap.docs.some(d => d.id === uid) ? SAVED : 'Ready. Tap an answer; it saves by itself.');
+    renderTally();
+  }, () => { clearTimeout(fail); setStatus(`Can't reach the shared answers right now. Use "Copy my answers" to send them to ${PAGE.owner}.`, true); });
+})();
+}
+</script>

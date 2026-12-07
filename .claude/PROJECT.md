@@ -27,6 +27,7 @@ from `npx expo start --help`.
 |---|---|
 | Handbook | `HANDBOOK.md` — repo root, beside the README: the document a developer follows with no AI in the loop |
 | Review sheet | `.claude/docs/REVIEW.md` |
+| Answer page | https://claude.ai/artifact/RDJ3khW8r8jvjCw1CCo6oQ — source `.claude/docs/answer-page.html`. Answerers: Carol (Part 2 is hers) and her brother, who needs an Editor invite by email to save. |
 | Guidelines | `.claude/docs/GUIDELINES.md` |
 | Status file | `.claude/CLAUDE.md` — holds the dated status paragraph |
 | Research / findings | `.claude/docs/research/` |
