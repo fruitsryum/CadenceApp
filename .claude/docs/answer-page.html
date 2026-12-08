@@ -1,4 +1,5 @@
 <title>Cadence Answer Sheet</title>
+<meta name="claude:search" content="A tap-to-answer question sheet for a small app project. Each person taps one answer per question card and it saves by itself; other people's picks show under each card, and answered questions move to an Already decided list. Looks like a paper answer sheet with a tally of squares per person. Also called a survey, decision form or questionnaire.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Instrument+Sans:wght@500;600;700&display=swap">
@@ -131,13 +132,29 @@ const Q = [
   {v:'yes',l:"Yes, I'm in",rec:1},{v:'later',l:'Wait until there is an app'},{v:'no',l:'No'}]},
  {part:0,id:'mockups',ref:'J',type:'choice',title:'Pick from screen designs before building?',why:"Claude would draw two or three versions of four screens: Today, the notification, a task's details, and first-time setup. You pick and scribble on them. The other way is to build straight away and adjust on the phone.",opts:[
   {v:'designs',l:'Yes, designs first'},{v:'build',l:'Build first, adjust on the phone'}]},
- {part:1,id:'I1',type:'choice',title:'Which Done counts as answering the nudge?',why:'The nudge fires at 9:00; the laundry gets done at 19:00 from the Today row. Counting that as self-started drifts a weekly task to 11 days over half a year.',opts:[
+ {part:1,id:'K1',ref:'K1',done:'Decided 7 Dec in chat: lockfile update for the twelve, plus three more npm audit found (cross-spawn, ws, source-map-js). No critical left; four wait for Expo.',type:'choice',title:'How to clear the 16 security alerts',why:'GitHub lists 16 alerts in packages Expo and its tools pull in. Only one reaches the app (known since September); the critical one is inside the desktop DevTools app, and the rest are build, dev-server and test tools. Twelve are fixed by versions the packages already allow, and Dependabot already opened pull requests for most of them (#1, #2, #3, #5, all passing). Four need Expo to move.',opts:[
+  {v:'refresh',l:'Refresh the lockfile for the twelve, wait for Expo on four',d:'Merge Dependabot PRs #1, #2, #3, #5 on GitHub, plus one small update. Only package-lock.json changes. Clears the critical and three of four highs.',rec:1},
+  {v:'override',l:'Also force the four with npm overrides',d:'Clears everything, but forces major versions under Expo; a break might only show in a device build.'},
+  {v:'wait',l:'Change nothing; wait for Expo patches',d:'Nothing can break; the alerts stay open.'},
+  {v:'sdk',l:'Move to Expo SDK 58',d:'It exists (Dependabot PR #4, which fails as it stands). May clear the last four; the biggest job.'}],note:'Anything to add'},
+ {part:1,id:'K2',ref:'K2',type:'list',title:'Three details the I2 merge window needs before it is built',why:'You chose the 75th-percentile window. These three details were not part of that recommendation.',items:[
+  ['K2a','Fewer than four gaps and no starting guess: keep today’s 4-hour window.'],
+  ['K2b','Compute the 75th percentile with linear interpolation (a spreadsheet’s PERCENTILE.INC), so it moves smoothly.'],
+  ['K2c','No 36-hour ceiling for slow tasks yet; add it only if testing shows Saturday/Sunday pairs more than 24 hours apart.']]},
+ {part:1,id:'I5q',ref:'I5',type:'choice',title:'Pause and resume: what would you change?',why:'You marked this Discuss. The recommendation: after two skips in a row, one inline hint "Pause until spring?" (never a dialog); resuming restarts the cycle so the paused months are not learned as a gap.',opts:[
+  {v:'asrec',l:'As recommended after all'},
+  {v:'nohint',l:'No hint; pause only from the task menu',d:'Resuming still restarts the cycle.'},
+  {v:'other',l:'Something else',d:'Say what in the note.'}],note:'What you would change'},
+ {part:1,id:'K3',ref:'K3',type:'choice',title:'Search on the Tasks screen?',why:'You expect about 40 tasks, right where the brief said to revisit search.',opts:[
+  {v:'yes',l:'Add a filter-as-you-type field in v1',d:'Small, and 40 tasks stay easy to find.',rec:1},
+  {v:'no',l:'No search in v1',d:'Revisit when someone passes 40.'}]},
+ {part:1,id:'I1',done:"Decided 7 Dec: by state. Written into the engine spec and the brief.",type:'choice',title:'Which Done counts as answering the nudge?',why:'The nudge fires at 9:00; the laundry gets done at 19:00 from the Today row. Counting that as self-started drifts a weekly task to 11 days over half a year.',opts:[
   {v:'state',l:'By state',d:'Any Done while a nudge is out (or the task is due) counts, whatever was tapped.',rec:1},
   {v:'surface',l:'By surface',d:'Only taps on the notification or the in-app banner; accept the drift.'}]},
- {part:1,id:'I2',type:'choice',title:'Laundry over two days, or logged per load',why:'Today a Saturday load plus a Sunday load teaches "every 3.5 days"; three loads a weekend teaches "every 0.83 days". The one real engine weakness found.',opts:[
+ {part:1,id:'I2',done:"Decided 7 Dec: the 75th-percentile window, seed-derived until four gaps. In the spec and brief; not built yet; three details are K2 above.",type:'choice',title:'Laundry over two days, or logged per load',why:'Today a Saturday load plus a Sunday load teaches "every 3.5 days"; three loads a weekend teaches "every 0.83 days". The one real engine weakness found.',opts:[
   {v:'p75',l:'75th-percentile merge window',d:'Seed-derived until there are four gaps. Fixes all three cases in the prototype; four new tests.',rec:1},
   {v:'keep',l:'Keep the rule',d:'The laundry template says "tap once per wash day".'}]},
- {part:1,id:'restI',ref:'I',type:'list',title:'The rest of section I',why:'Each line is the recommendation from REVIEW.md. Tap Discuss on any you want to talk through.',items:[
+ {part:1,id:'restI',done:"Decided 7 Dec: I3, I4, I7, I8, I9, I10, I12 and I13 as recommended, now in the spec, brief and FUTURE.md. I5 (Discuss) is asked again above.",ref:'I',type:'list',title:'The rest of section I',why:'Each line is the recommendation from REVIEW.md. Tap Discuss on any you want to talk through.',items:[
   ['I3','Drop a starting guess that is off by more than 2.5× once a real gap exists; the Why card offers "Update the guess?"'],
   ['I4','Daily and two-day tasks: the check-in slot can pull back to the same morning, so dailies are not nudged every other day.'],
   ['I5','After two skips in a row, hint "Pause until spring?"; resuming restarts the cycle.'],
@@ -147,16 +164,16 @@ const Q = [
   ['I10','First run adds "A few days ago", renames Skip to "Can\'t remember", and only the top three due tasks notify the first morning.'],
   ['I12','Task groups stay open until one passes six tasks; Bulk log waits for v1.1 unless the log-only week shows a need.'],
   ['I13','No due-score bar on rows until the Today mockup settles it.']]},
- {part:1,id:'G5',type:'list',title:'Small build items',why:'Also recommendations.',items:[
+ {part:1,id:'G5',done:"Decided 7 Dec: backtest harness first, RangeError on a non-finite \"now\", nudge_ratings in migration 001.",type:'list',title:'Small build items',why:'Also recommendations.',items:[
   ['G5a','Build the backtest harness first in v1 (about 2 hours; it is also the Stats screen\'s error metric).'],
   ['G5b','The engine throws a RangeError on a non-finite "now": one line and one test.'],
   ['G5c','A nudge_ratings table in the first migration, for the early / on time / late ratings.']]},
- {part:1,id:'bundle',ref:'B2',type:'choice',title:'Bundle identifier',why:'It looks like com.yoursurname.oftish. Changing it later means everyone reinstalls.',opts:[
+ {part:1,id:'bundle',done:"Decided 7 Dec: derived from your surname and the name, once the name is picked.",ref:'B2',type:'choice',title:'Bundle identifier',why:'It looks like com.yoursurname.oftish. Changing it later means everyone reinstalls.',opts:[
   {v:'derive',l:'Derive it from my surname and the name',rec:1},{v:'own',l:"I'll write it in the note"}],note:'Bundle identifier'},
- {part:1,id:'phone',ref:'B6',type:'line',title:"Your boyfriend's phone",why:'Brand and Android version. Android 13 and later ask for notification permission; Samsung and Xiaomi need a battery exemption for reliable reminders.',ph:'e.g. Pixel 8, Android 16'},
- {part:1,id:'count',ref:'B9',type:'choice',title:'How many tasks do you each expect to keep?',why:'Past about 40 the Tasks screen needs search.',opts:[
+ {part:1,id:'phone',done:"Answered 7 Dec: Pixel 10, probably Android 17.",ref:'B6',type:'line',title:"Your boyfriend's phone",why:'Brand and Android version. Android 13 and later ask for notification permission; Samsung and Xiaomi need a battery exemption for reliable reminders.',ph:'e.g. Pixel 8, Android 16'},
+ {part:1,id:'count',done:"Answered 7 Dec: about 40. Whether Tasks gets search is K3 above.",ref:'B9',type:'choice',title:'How many tasks do you each expect to keep?',why:'Past about 40 the Tasks screen needs search.',opts:[
   {v:'10',l:'About 10'},{v:'40',l:'About 40'},{v:'100',l:'100 or more'}]},
- {part:1,id:'go',type:'choice',title:'Ready for Claude to start building?',why:'Storage and the scheduler need only I1 and G5 from this page; the name is needed only for the first phone build.',opts:[
+ {part:1,id:'go',done:"Answered 7 Dec: build after the designs.",type:'choice',title:'Ready for Claude to start building?',why:'Storage and the scheduler need only I1 and G5 from this page; the name is needed only for the first phone build.',opts:[
   {v:'now',l:'Yes, start now',rec:1},{v:'afterdesigns',l:'After the designs'},{v:'wait',l:'Not yet'}]}
 ];
 /* ===== END OF QUESTIONS ===== */

@@ -85,8 +85,12 @@ fake data" and §2 for the rest; the alert detail under the npm-audit rule is fr
 
 **Repo-wide:**
 
-- **Never `npm audit fix --force`.** The two open moderate alerts are known transitive Expo
-  advisories cleared only by SDK 57 patch releases; the forced fix downgrades Expo.
+- **Never `npm audit fix --force`.** It downgrades Expo. Sixteen Dependabot alerts were open on
+  7 Dec 2026, all transitive: only `decode-uri-component` (via `expo-router`) reaches the app;
+  the rest are build, dev-server or test tooling. K1 (7 Dec) fixed twelve, plus three findings
+  only `npm audit` listed, with an in-range lockfile update; the four Expo pins (`zod`, `glob`,
+  `uuid`, `decode-uri-component`) wait for Expo. Detail in
+  `.claude/docs/research/dependabot-triage-2026-12-07.md`.
 - **Generated `ios/` and `android/` are never committed.** Every native tweak is a config plugin.
 - LF line endings, enforced by `.gitattributes`.
 

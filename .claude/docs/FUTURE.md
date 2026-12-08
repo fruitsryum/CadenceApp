@@ -36,7 +36,8 @@ The whole of v1 is local-only by decision (no accounts, no server, no cloud). Th
 |---|---|---|
 | v1.1 | **Silent "Done" from the notification** | Spike the killed-app cases on both phones; if a background Done never loses a completion, upgrade it from "opens the app" (D3). |
 | v1.1 | **"Keep bugging me" per task** | Only if dogfood shows more than a quarter of nudge-driven completions come after the second follow-up, or one task in five becomes a zombie (REVIEW.md E6). |
-| v1.1 | **"Chore days" snapping** | Snap a nudge forward to the next Sat/Sun when it falls within the task's tolerance. No learning; batches nudges onto the day you act. |
+| v1 | **"Chore days" snapping** | Snap a nudge forward to the next Sat/Sun when it falls within the task's tolerance. No learning; batches nudges onto the day you act. Pulled into v1 on 7 Dec (REVIEW.md I7): it serves the first-run "Weekends" answer to "When do you usually get to chores?". |
+| v1.1 | **"Log several as done earlier…"** | A long-press on Today that replaces Bulk log (REVIEW.md I12, decided 7 Dec). Built in v1 only if the log-only week shows backdated batches; otherwise here. |
 | v1.1 | **"Pause this task?" watchdog** | Offered when the snooze-to-done ratio passes 2. |
 | v1.1 | **Optional evening slot** | A second check-in time, only if testers ask (D1 kept one slot on purpose). |
 | v2 | **Opt-in daily digest mode** | One "Today: laundry, plants and a bill" instead of a stack. Pays off above ~5 nudges a day. |
@@ -93,7 +94,8 @@ v1 uses stock components and no design system on purpose (one part-time develope
 
 | Tier | Feature | Pitch, and why it sits here |
 |---|---|---|
-| v1 | **Android home-screen widget** | Due tasks with tap-to-log. Last in the v1 build order (decided 1 Sept); since 2 Sept treated as "v1 if time allows, otherwise v1.1" because it is native, Android-only code for one developer (REVIEW.md H3). |
+| v1 | **Android home-screen widget** | Display-only: the next three due tasks, and a tap opens Today through the launcher (decided 7 Dec, REVIEW.md I8). Last in the v1 build order; "v1 if time allows, otherwise v1.1" because it is native, Android-only code for one developer (REVIEW.md H3). |
+| v1.1 | **Tap-to-log on the widget** | A tap on a killed app may take the same background path D3 rejected for Done, so it is spiked next to silent Done (REVIEW.md I8). |
 | v2 | **Deep-link logging** | A URL that logs a task, so Siri Shortcuts, NFC stickers on the washing machine, Tasker or Home Assistant can hit it. Works under free signing. |
 | v2 | **App-icon quick actions** | Long-press the icon to log the three most frequent tasks. Cheap once usage shows which tasks those are. |
 | v2 | **Natural-language quick add** | "Sheets every 2 weeks" parsed by a small offline grammar. No model, no network. |

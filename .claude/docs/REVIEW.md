@@ -2,11 +2,11 @@
 
 **How to use this file:** the quickest way to answer is the **answer page**, https://claude.ai/artifact/RDJ3khW8r8jvjCw1CCo6oQ: tap an answer and it saves by itself, and your brother can answer there too once invited as an Editor. Or type your answers under each item here (replace the `>` line). Either way, tell Claude **"Read .claude/docs/REVIEW.md and pick up where we left off"** and it will read both, copy the page's answers into this file, update the design, and continue. Claude never assumes an ambiguity: every question it has lands on the page and here (GUIDELINES §3).
 
-**Where things stand (3 Sept 2026):** the design is done and decisions D1–D9, G1–G4 and D are taken. The design brief is published at https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387 (republished 3 Sept with the reconciliation; share it with your brother from the page's share menu). The engine spec is at `.claude/docs/engine-spec.md`. **v0 is done:** the engine is implemented, adversarially reviewed twice, and **313 tests** pass with `npm run check` green. **A second whole-repo re-review ran on 3 Sept** (four lenses plus a verifier that reproduced 33 of 39 findings): no engine bug, spec and code agree, and the document contradictions it found were fixed the same day. **Three real issues need your decision** (I1 which completions count as "from a nudge", I2 weekend-laundry clustering, I6 the button labels) and ten smaller ones; all are in **section I** with recommendations. **Section J** answers your UX questions (how we will know people like it, which four screens to mock, tools, your part). Future ideas live in `.claude/docs/FUTURE.md`; security, watch-items and the snooze tripwire are in **section H**. **Everything is committed and pushed** to the private repo `fruitsryum/CadenceApp` (3 Sept), with Dependabot alerts and security updates on. Still open: G5, B1 (the name), section I, section J. The next build step is **v1: the data layer and scheduler, then screens**, or the four-screen mockups first if you prefer.
+**Where things stand (7 Dec 2026):** the design is done; D1–D9, G1–G4 and D are decided, and on 7 Dec, on the answer page, so are I1–I4, I7–I10, I12, I13, G5, B2, B6 and B9. v0, the engine, is done (313 tests; `npm run check` green on 7 Dec). The engine changes those answers decided (I2 merge window, I3 seed trust, G5 RangeError) are written into `engine-spec.md` but **not yet built**. **Answer on the answer page**, https://claude.ai/artifact/RDJ3khW8r8jvjCw1CCo6oQ: tap and it saves; this file stays the record. **Your brother has not answered Part 1 yet** (the name, the button labels, chore time, his chores, his role, the text-message test, designs first), so the four-screen designs have not started, and you chose to build after the designs. Still open: B1, I5 (you marked Discuss), I6, I11, J, K2 and K3. K1 is done: twelve Dependabot alerts and three more from `npm audit` were fixed by a lockfile update on 7 Dec; the four Expo pins remain, and only one of those reaches the app (H1). The design brief, https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387, was republished on 7 Dec with these decisions.
 
 **Added 11 Sept:** `HANDBOOK.md` at the repo root is the document a developer follows to continue this project with no AI at all — commands with dated results, architecture, every decision with its reason, known problems. Regenerate it with `/handbook`. Name **round two** is under B1 (twenty coined words checked; four clean, all with `.com` gone, so Oftish still wins). Three stale claims were corrected: the two Dependabot advisories are not the same kind of problem (H1), the 3 Sept verifier's verdicts did land (H6), and the lockfile was regenerated so `npm install` no longer dirties the tree.
 
-**Next, in order (about twenty minutes of your time):** (1) read **section I** and answer at least I1, I2 and I6 ("all as recommended" is enough); (2) **pick a name** under B1 — two rounds are checked and nothing better is likely from a third — and answer G5; (3) share the brief link with your brother, or the four-page printable handout made for him on 3 Sept (https://claude.ai/code/artifact/267a0711-1f59-411e-852d-747dd6eed2b6); (4) read **section J** and say **"design the screens"** for the four-screen mockup canvas, or **"go"** to start v1's data layer, which does not depend on the mockups. Optional: "rerun the review" (H5). The old steps 1 and 2 (commit, GitHub) were done on 3 Sept.
+**Next, in order (about ten minutes of your time):** (1) invite your brother to the answer page by email as an **Editor** (the level that lets someone outside your organization save) and ask him to answer Part 1; (2) answer **K2, K3 and I5** on the page ("as recommended" is enough); (3) once Part 1 is in, say **"design the screens"** for the four-screen mockups; building starts after them. Type **/commit** to save the 7 Dec changes.
 
 ---
 
@@ -68,8 +68,7 @@
    > **Your pick** (or say "more names" for a third round in yet another direction):
    >
 
-2. **Bundle identifier** (looks like `com.yourlastname.oftish` once B1 is picked). Claude will derive one from your surname and the name unless you say otherwise. Changing it later means everyone reinstalls.
-   >
+2. **Bundle identifier** (looks like `com.yourlastname.oftish` once B1 is picked). Claude will derive one from your surname and the name unless you say otherwise. Changing it later means everyone reinstalls. **Decided 7 Dec on the answer page by Carol:** derive it from her surname and the name (`com.tran.<name>` once B1 is picked).
 
 ### Shapes v1
 
@@ -82,8 +81,7 @@
 5. **Does your brother own** the template catalogue (~40 chores with a cadence and a one-line reason each), the nudge copy per tier, and the weekly dogfood diary? yes / no / partly
    >
 
-6. **Boyfriend's phone:** brand and Android version. (Android 13+ has a runtime notification permission; Samsung/Xiaomi need a battery exemption for reliable alarms.)
-   >
+6. **Boyfriend's phone:** brand and Android version. (Android 13+ has a runtime notification permission; Samsung/Xiaomi need a battery exemption for reliable alarms.) **Answered 7 Dec on the answer page by Carol:** "pixel 10, prob android 17".
 
 7. **Do you and your boyfriend share Wi-Fi day to day?** (If yes, a live dev build on his phone is worth setting up next to his daily-use build.)
    > yes
@@ -91,8 +89,7 @@
 8. **Default check-in time 9:00 — right?** Should weekends nudge at all?
    > *Reframed 3 Sept (I7): the better question is "when do you usually get to chores? Mornings / Evenings / Weekends".*
 
-9. **How many tasks do you each expect to keep?** 10 / 40 / 100+. Above ~40, the Tasks screen needs search.
-   >
+9. **How many tasks do you each expect to keep?** 10 / 40 / 100+. Above ~40, the Tasks screen needs search. **Answered 7 Dec on the answer page by Carol:** about 40, right at that line; whether Tasks gets search in v1 is K3.
 
 10. **Should "Not yet" say out loud that it stretched the estimate** ("allowing 15% longer"), or keep that behind "Show the numbers"?
     > *Recommended 3 Sept (I6): say it in time units ("waiting about 2 days longer"); percentages stay behind Show the numbers.*
@@ -291,22 +288,20 @@ Type-check is red (TypeScript 6 no longer auto-includes `@types/*`, and the CSS 
 
 > **Decided 2 Sept (in chat): option 1.** Done the same day: `tsconfig` types, `src/types/css.d.ts`, `typecheck` and `check` scripts, `engines`, the web colour-scheme hook rewritten, fast-check imported as a namespace, the Explore tab and every template component/asset/script deleted, placeholder Today and Tasks screens with native-tab icons, LICENSE replaced (no license granted yet; pick one before any public release).
 
-### G5. Smaller items (answer if you have an opinion)
+### G5. Smaller items (answer if you have an opinion) — decided 7 Dec on the answer page by Carol: backtest harness first in v1, RangeError on a non-finite `now`, and `nudge_ratings` in migration 001, all as recommended; applied 7 Dec: engine-spec §5, GUIDELINES §2 and the brief. The name item is B1.
 
 - **Backtest harness.** The brief lists "a backtest harness that replays any exported log" as a v0 exit criterion; it does not exist. Recommended: build it as the first piece of v1 (engine-only, ~2 h) because it is also the Stats screen's prediction-error metric. Alternative: move it to v1.1 explicitly.
 - **Name.** B1 is still empty. Recommended: Claude brainstorms 10 candidates with App Store and domain checks in the next session; the working title stays in `app.json` until then and must be replaced before the first EAS build (the `slug` and `scheme` are as sticky as the bundle id).
 - **Non-finite `now`.** The engine does not validate `now`; NaN propagates. Recommended: throw a `RangeError`, one line plus one test.
 - **Where the D7 ratings live.** The schema in the brief has no table for the dogfood "early / on time / late" ratings that the laundry-moment metric needs. Recommended: a `nudge_ratings` append-only table in migration 001.
 
->
-
 ---
 
 ## H. Things to keep in view (from the 2 Sept review)
 
-### H1. Security and privacy, state on 2 Sept
+### H1. Security and privacy, state on 2 Sept; alerts re-triaged 7 Dec
 
-Nobody can promise zero issues, but the surface is small: no server, no accounts, no network calls, no analytics. Checked: no secrets in tracked files; keystores, certificates and env files are gitignored; `npm audit` reports 14 moderate findings in two transitive chains, whose only offered "fix" downgrades Expo by eleven major versions (`npm audit fix --force --dry-run` says "Updating expo to 46.0.21"). **Corrected 11 Sept:** the two chains are *not* the same kind of problem, and the earlier wording here ("all transitive inside Expo's build tooling") was wrong about one of them. `@expo/config-plugins` → `xcode` → `uuid` is build tooling only and never runs on a phone. `expo-router` → `query-string` → `decode-uri-component` **ships inside the app bundle**: `expo-router` is a runtime dependency and the app's entry point, and it uses `query-string` for URL parsing. It is still safe to leave open, but for a different reason than "the code isn't there": v1 registers no deep-link handlers and parses no untrusted URL, so nothing reaches the vulnerable path. **If deep-link logging is ever built (FUTURE.md §5), re-examine this alert first.** **Do not run `npm audit fix --force`**; wait for SDK 57 patch releases. The standing rules (parameterized SQL, strict import validation, no deep links in v1, lock-screen previews, Android backup decision, deliberate diagnostics sharing, Dependabot, scrub personal details before anything public) are now in `GUIDELINES.md` §2 "Security and privacy". 3 Sept: Dependabot alerts and security updates are on for the GitHub repo; its two open alerts are these same two advisories, so there is nothing to do beyond the deep-link caveat above.
+Nobody can promise zero issues, but the surface is small: no server, no accounts, no network calls, no analytics. Checked: no secrets in tracked files; keystores, certificates and env files are gitignored; `npm audit` reports 14 moderate findings in two transitive chains, whose only offered "fix" downgrades Expo by eleven major versions (`npm audit fix --force --dry-run` says "Updating expo to 46.0.21"). **Corrected 11 Sept:** the two chains are *not* the same kind of problem, and the earlier wording here ("all transitive inside Expo's build tooling") was wrong about one of them. `@expo/config-plugins` → `xcode` → `uuid` is build tooling only and never runs on a phone. `expo-router` → `query-string` → `decode-uri-component` **ships inside the app bundle**: `expo-router` is a runtime dependency and the app's entry point, and it uses `query-string` for URL parsing. It is still safe to leave open, but for a different reason than "the code isn't there": v1 registers no deep-link handlers and parses no untrusted URL, so nothing reaches the vulnerable path. **If deep-link logging is ever built (FUTURE.md §5), re-examine this alert first.** **Do not run `npm audit fix --force`.** The standing rules (parameterized SQL, strict import validation, no deep links in v1, lock-screen previews, Android backup decision, deliberate diagnostics sharing, Dependabot, scrub personal details before anything public) are now in `GUIDELINES.md` §2 "Security and privacy". Dependabot alerts and security updates are on for the GitHub repo. **7 Dec:** it shows sixteen open alerts (1 critical, 4 high, 8 moderate, 3 low). The triage, `.claude/docs/research/dependabot-triage-2026-12-07.md`, found `decode-uri-component` is still the only one that reaches the app; the other fifteen, the critical `shell-quote` included, are build, dev-server or test tooling. K1 (decided 7 Dec) fixed twelve of them, and three `npm audit` findings Dependabot never listed, with a lockfile update; the four Expo pins wait for Expo.
 
 ### H2. Snooze: the known failure mode and its tripwire
 
@@ -348,30 +343,26 @@ Yes, targeted, after the commit: an independent refute-by-default pass over the 
 
 A fresh four-lens adversarial pass (document consistency, engine and tests after the rename, how the engine behaves in fourteen realistic multi-week scenarios, and product/UX realism from a skeptical user-researcher's seat). Result: no engine bug under the spec; the docs are consistent with the code; the doc contradictions it found (stale "dismiss" wording, the 36-event trim, tiers for Stats and the lock flag, the D2 name clash, the branch name, "32 scenarios") were fixed the same day. What remains are wiring and default choices that only you can settle. **Nothing here reopens D1–D9, G1–G4 or D.** "All as recommended" is a valid one-line answer; the simulation numbers are in the findings file if you want them (`.claude/docs/research/rereview-2026-09-03.md`).
 
-### I1. Which completions count as "from a nudge"? (app contract, no engine change)
+### I1. Which completions count as "from a nudge"? (app contract, no engine change) — decided 7 Dec on the answer page by Carol: as recommended; applied 7 Dec: engine-spec §4.7 and the brief.
 The spec credited only notification-button and in-app-banner completions at the expected-due instant. But Done on the 9:00 notification opens the app (D3), and at 9:00 the laundry is not done; the realistic completion is the Today-row tap at 19:00, which the spec classed as self-initiated. Simulated: weekly task, nudge at 9:00, Done from the row 10 h later, every cycle → 7 d becomes 8 d after 7 cycles, 10 d after 14, 11 d after 24. Built with `completionFromNudge` instead, the same taps hold 7.00 d for 24 cycles.
 - **Recommended: by state.** Any Done on a recurring task whose current cycle has a delivered nudge (or is due), landing before the next check-in, is credited at expected-due, whichever button or row was tapped; only a Done before expected-due with no nudge this cycle, and backdated completions, are plain. The spec §4.7 already says this as "recommended, confirm".
 - Alternative: keep "by surface" and accept the drift.
->
 
-### I2. Clustering when a doing spans two days or is logged per load (engine change; the panel's rule)
+### I2. Clustering when a doing spans two days or is logged per load (engine change; the panel's rule) — decided 7 Dec on the answer page by Carol: as recommended; applied 7 Dec: engine-spec §4.1 and the brief; not yet built, and three details it needs are K2.
 The merge window is 15% of the *median* raw gap, so once half the raw gaps are intra-doing (Saturday load + Sunday load, every week) the median collapses and the window floors at 4 h. Measured: laundry every Saturday 10:00 and Sunday 11:00 for 12 weeks → 24 sessions, interval **3.5 days**; three loads per weekend → **0.83 days**; a monthly chore double-logged 20 h apart every month → **15 days** (half the truth; the verifier corrected the lens's 0.83 d figure). A seeded task's very first weekend (three loads) yields a bogus 21 h gap and "Probably time for laundry" on day 5. This is the brief's north-star chore.
 - **Recommended:** derive the window from the **75th percentile** of raw gaps instead of the median, and when there are fewer than four raw gaps derive it from the seed (15% of the seed, clamped) so the first weekend stays one doing. Prototype numbers: 20 h weekend → 6.17 d, three loads → 5.96 d, monthly double-log → 29.17 d, with no change to single weekly, weekly with a 42 d lapse, every-2-days, daily, or the 12 h medication case. Still misses a 25 h Saturday/Sunday pair (above the 24 h ceiling): also consider a 36 h ceiling for tasks whose estimate is a week or more. Pin with tests "two-sitting weekend for 12 weeks", "three loads per weekend", "monthly double-logged every month", "first weekend, three loads, seed 7 d".
 - Alternative: keep the rule and tell people "tap once per wash day" in the laundry template.
->
 
-### I3. A category-wrong seed fades too slowly on slow chores (engine, one tunable)
+### I3. A category-wrong seed fades too slowly on slow chores (engine, one tunable) — decided 7 Dec on the answer page by Carol: as recommended; applied 7 Dec: engine-spec §2 and §4.3 (new tunable `seedTrustRatio` 2.5) and the brief; not yet built.
 Seed "weekly" for a truly quarterly chore, Not yet to every nudge, Done from the list at day 90: five false nudges per cycle for two cycles, the estimate still 7 d after cycle 1, 36 d after cycle 2, 62 d after a year, tone "confident" while the truth is 90 d. Reverse (template "3 months", truth 6 weeks): every nudge lands after the cue for five cycles.
 - **Recommended:** once at least one real gap exists, drop the seed from the interval blend when the median and the seed disagree by more than 2.5× either way (new tunable `seedTrustRatio`), keeping the spread prior; plus a Why-card hint after the first disagreeing gap: "Looks more like every ~3 months. Update the guess?" (one tap, no dialog).
->
 
-### I4. Daily and two-day tasks under a single 9:00 slot (scheduler rule; D1 stands)
+### I4. Daily and two-day tasks under a single 9:00 slot (scheduler rule; D1 stands) — decided 7 Dec on the answer page by Carol: as recommended; applied 7 Dec: GUIDELINES §2, engine-spec §7 and the brief.
 Forward snapping halves their nudge rate: a daily task done at 09:30 has its nudge point at +25.2 h, the next 09:00 slot is +47.5 h, so it is nudged every other day; every-2-days plants become every third day. Weekly tasks are unaffected.
 - **Recommended:** let the snap pull back to the earliest slot at or after expected-due minus half the tolerance (the span the engine already treats as "due"); for a daily task that is the same morning; for Saturday laundry it becomes Saturday 09:00, which is what "Laundry day" should mean anyway.
 - Alternative: pure forward snapping, and the create screen says daily tasks are reminded the morning after.
->
 
-### I5. Seasonal skips and pause/resume (actions layer + spec §7)
+### I5. Seasonal skips and pause/resume (actions layer + spec §7) — 7 Dec: Carol marked "Discuss" on the answer page; open, and asked again there.
 Skip is per cycle: a weekly lawn task skipped from every nudge through a winter costs 25 nudges and 25 skips, each counting against the morning cap. Pause exists in the backlog but nothing says what the engine sees on resume: without a skip written at resume, the spring anchor is the October mow, the task is instantly "nudge now", and History shows "180 d after previous".
 - **Recommended:** after the second consecutive skip, one inline hint "Pause until spring?" (never a dialog); on resume write a skip event at the resume instant so the anchor restarts and the paused gap is excluded by the existing rule; a scheduler test "paused tasks register nothing; resume anchors at resume".
 >
@@ -381,25 +372,21 @@ In plain English "Not yet" and "yes, but not now" are the same sentence. Simulat
 - **Recommended:** rename the buttons to what they mean: **"Too soon"** (teaches) and **"Later"** (snooze); keep `notYet` as the internal name; test the labels on five people with a lock-screen mockup before wiring them (I11); reverse the H2 ordering (Later first) once the labels are unambiguous. This also answers B10: the Why card says "you said too soon twice, so Cadence is waiting about 2 days longer", percentages behind Show the numbers.
 >
 
-### I7. The 9:00 default, and what Snooze means on the notification (reframes B8; the verifier notes the daily-snoozer behaviour is by design per spec §4.7–4.8, so this is a framing question, not a defect)
+### I7. The 9:00 default, and what Snooze means on the notification (reframes B8; the verifier notes the daily-snoozer behaviour is by design per spec §4.7–4.8, so this is a framing question, not a defect) — decided 7 Dec on the answer page by Carol: as recommended (the first-run chore-time chip, chore-day snapping pulled from v1.1 into v1, and a task-relative Snooze); applied 7 Dec: the brief and FUTURE.md.
 At 9:00 on a weekday nobody has done the laundry, so the truthful reply is always "later". Simulated: snoozing "until next check-in" every morning fires on days 8, 9, 10, 11, 12 (five in five days) while ignoring the same nudge fires on days 8, 9, 11: the engaged user is nagged more than the ignorer. The templates are home chores that happen evenings and weekends.
 - **Recommended, keeping one slot (D1):** (a) ask at first run, one chip row: "When do you usually get to chores? Mornings / Evenings / Weekends" → 9:00, 18:30, or Saturday 10:00 with chore-day snapping (pull "chore days" from v1.1 into v1; it is a few lines in the scheduler); (b) make the notification's single Snooze task-relative by default (weekly or slower: this weekend; daily: tonight) instead of "next check-in".
->
 
-### I8. The Android widget contradicts D3 and the no-deep-links rule
+### I8. The Android widget contradicts D3 and the no-deep-links rule — decided 7 Dec on the answer page by Carol: as recommended; applied 7 Dec: the brief and FUTURE.md.
 A widget tap on a killed app may be the same background path D3 rejected for Done (the verifier could not confirm the equivalence: Android widget click handlers run as headless tasks, and a launcher intent is not the URL-scheme handler GUIDELINES forbids), so a spike decides; H3 already makes the widget "if time allows".
 - **Recommended:** if a v1 widget ships at all, it is display-only (next three due tasks) and a tap opens the app to Today via the launcher intent; tap-to-log moves to the v1.1 spike next to silent Done.
->
 
-### I9. "Still on your list?" cannot reach anyone as "digest only"
+### I9. "Still on your list?" cannot reach anyone as "digest only" — decided 7 Dec on the answer page by Carol: as recommended; applied 7 Dec: the brief.
 The digest exists only when four or more nudges collide; a person with two unseeded tasks and a couple of one-offs never sees one, and the weekly catch-all fires only after seven days without opening the app.
 - **Recommended:** append "Still on your list? Call mum" to any digest that fires and to the weekly catch-all text, and allow one low-priority individual "Still on your list?" notification per task per week (counts toward the cap of three, trimmed first). Its Done carries no credit (kind 'none' has no expected due).
->
 
-### I10. First-run chips and the first morning
+### I10. First-run chips and the first morning — decided 7 Dec on the answer page by Carol: as recommended; applied 7 Dec: the brief.
 "About a month ago" on four ordinary templates makes every one of them overdue, so the brother's first ever notification is the buttonless digest; "About a week ago" already makes a 5-day plant overdue; and there is nothing between "Yesterday" and "About a week ago" although most 5–7-day chores were last done two to four days ago.
 - **Recommended:** add "A few days ago" (3 d), rename Skip to "Can't remember"; if more than three picks are already due, say so on the last onboarding step ("Three of these are due now; they're on Today") and register only the top three by due score that first morning so the first notification has buttons. Mock this screen before building it.
->
 
 ### I11. Learn before building: who does what, and when (a methodology recommendation, not a defect; the verifier notes dogfood-first was your explicit choice)
 Every risk test in E6 starts on day 14 or 30 of dogfood, after 80–115 hours of v1, and the brother's only exposure is Expo Go demos. The engine already exists and is pure, so most of this can start now.
@@ -411,15 +398,13 @@ Every risk test in E6 starts on day 14 or 30 of dogfood, after 80–115 hours of
 - **Recommended:** 1, 2 and 4 before the scheduler is coded; put dates in section A.
 >
 
-### I12. Areas collapsed by default, and Bulk log (keeps D; changes only a default; the verifier notes this restates decided items, so ignore it if you are happy with the current choice)
+### I12. Areas collapsed by default, and Bulk log (keeps D; changes only a default; the verifier notes this restates decided items, so ignore it if you are happy with the current choice) — decided 7 Dec on the answer page by Carol: as recommended; applied 7 Dec: the brief and FUTURE.md.
 With eight tasks in four areas, Tasks would open as four headers with counts and no task names. Bulk log duplicates what Today's row circles already do (five taps, with undo); the one thing they cannot do is "did all of these yesterday".
 - **Recommended:** groups expanded until a group exceeds six tasks or the list exceeds twenty, remembering each collapse; replace Bulk log with a long-press on Today → "Log several as done earlier…" only if the log-only week shows backdated batches, otherwise move it to v1.1 in FUTURE.md.
->
 
-### I13. The row due-score bar
+### I13. The row due-score bar — decided 7 Dec on the answer page by Carol: as recommended (rows carry the status line only until the Today mockup decides); applied 7 Dec: the brief.
 The detail meter gets ticks precisely because the number is not progress, but the row bar has none: it is half full when a task is due, exactly full the morning the nudge fires (reads as "100%, overdue"), and a neglected plant scores 14.8.
 - **Recommended:** decide after the Today mockup; until then rows carry the status line only. If the bar ships, draw it only from a score of 0.5, clamp at 1.0 with a colour change past it, and one "typical" tick.
->
 
 ## J. UX and design: how we will know people like it, and what to mock (3 Sept)
 
@@ -440,6 +425,36 @@ Everything else (Tasks list, Add/Edit form, Log sheet, History, Settings, the sn
 **Tools.** Claude Design is not required. It is the fastest way to get phone-shaped screens your brother can react to without a Mac or a build, and it gives an editable canvas you can tweak by hand and export as PNG or PDF. Figma works if you already know it; so does pen and paper photographed. Either way the mockups are disposable; the real screens are built in Expo.
 
 Your answers (tool of choice; who reviews; anything you want to sketch yourself first):
+>
+
+## K. Questions from the 7 Dec run (answer on the answer page)
+
+**Headline, if nothing else gets read.** Three questions, all on the answer page: how to clear the sixteen Dependabot alerts (K1; nothing new reaches the app), three details the I2 merge window needs before it can be built (K2), and whether Tasks gets search now that you expect about 40 tasks (K3).
+
+### K1. How to clear the 16 Dependabot alerts — decided 7 Dec in chat by Carol: option 1, done as one local `npm update` rather than merging the pull requests; applied 7 Dec (see below)
+On 7 Dec GitHub showed sixteen open alerts (1 critical, 4 high, 8 moderate, 3 low), all in packages that Expo and its tools pull in. Only `decode-uri-component` reaches the app (known since 3 Sept, H1); the critical `shell-quote` sits inside the desktop React DevTools app, and the rest are the Expo CLI and dev server, config plugins, ESLint and Jest. Twelve are fixed by versions the existing ranges already allow; four (`zod`, `glob`, `uuid`, `decode-uri-component`) need Expo to change its own pins. **Dependabot has already opened pull requests** for most of this: #1, #2, #3 and #5 (brace-expansion 1.x, shell-quote, compression, node-forge) passed CI and wait to be merged; only brace-expansion 5.0.10 has none. #4 moves zod to 4 and Expo to **SDK 58**, and failed CI because its lockfile is out of sync, so it cannot be merged as it stands. Detail: `.claude/docs/research/dependabot-triage-2026-12-07.md`.
+1. **Refresh the lockfile for the twelve now, and wait for Expo on the four** (recommended): merge Dependabot PRs #1, #2, #3 and #5 on GitHub (each already passed CI), then `npm update brace-expansion` for the last one; only `package-lock.json` changes.
+2. **Also force the four with npm `overrides`**: clears every alert, but pushes major versions under the Expo CLI and router that they never asked for; the gate does not build the app, so a break could go unseen until a device build.
+3. **Change nothing and wait for Expo SDK 57 patch releases**: nothing can break, but the alerts stay open.
+4. **Move to Expo SDK 58**: it exists (Dependabot PR #4, 1 Nov), and may clear the four Expo-pinned alerts (unverified); the largest job of the four, a real upgrade read against the SDK 58 docs, not a merge of #4.
+- **Recommended:** option 1, because it clears twelve of sixteen, including the critical and three of the four highs, inside version ranges the packages already declare, and leaves the four that need Expo to Expo.
+- **Cost to reverse:** cheap — a lockfile change, reverted with git.
+- **Applied 7 Dec:** `npm update shell-quote brace-expansion compression node-forge` moved shell-quote to 1.12.0, compression to 1.8.2, node-forge to 1.4.4 and brace-expansion to 1.1.22 and 5.1.4, clearing the twelve. `npm audit` then showed three findings Dependabot never listed, all build or dev tooling with in-range fixes; Carol chose (in chat) to include them: cross-spawn 7.1.2 (critical, Expo build fingerprinting), ws 7.5.14 and 8.23.1 (Expo dev server, Metro, Jest), source-map-js 1.3.0 (postcss in Metro). Only `package-lock.json` changed; `npm run check` stayed green. Left for Expo: `zod`, `glob`, `uuid`, `decode-uri-component`. Dependabot PRs #1, #2, #3 and #5 are superseded and should close themselves (unverified until they do); #4 stays unmerged.
+
+### K2. Three details the I2 merge window needs before it is built
+I2 (decided 7 Dec) bases the merge window on the 75th percentile of raw gaps, and on the seed while there are fewer than four. Three details were not part of the recommendation:
+- **K2a. Fewer than four raw gaps and no seed.** Recommended: keep today's 4 h floor as the window, the current behaviour for a new unseeded task.
+- **K2b. How the 75th percentile is computed.** Recommended: linear interpolation between ranks (a spreadsheet's PERCENTILE.INC), so the window moves smoothly as gaps arrive.
+- **K2c. The 36 h ceiling** the 3 Sept review suggested for weekly-or-slower tasks, which would catch a Saturday/Sunday pair more than 24 h apart. Recommended: not now; revisit if dogfood shows such pairs, so the rule changes once, on evidence.
+- **Cost to reverse:** cheap until the change reaches phones; after that a different window re-clusters existing logs, so estimates move.
+>
+
+### K3. Search on Tasks, now that you expect about 40 tasks (B9)
+The brief says "No search in v1; revisit above ~40 tasks", and your B9 answer is about 40.
+1. **Add a filter-as-you-type field to Tasks in v1** (recommended): small, and a 40-task inventory stays usable from day one.
+2. **No search in v1**: revisit when someone passes 40.
+- **Recommended:** option 1, because the expected size sits on the threshold.
+- **Cost to reverse:** cheap — one UI element.
 >
 
 ## F. When you come back — what to tell Claude
