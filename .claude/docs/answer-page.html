@@ -132,20 +132,23 @@ const Q = [
   {v:'yes',l:"Yes, I'm in",rec:1},{v:'later',l:'Wait until there is an app'},{v:'no',l:'No'}]},
  {part:0,id:'mockups',ref:'J',type:'choice',title:'Pick from screen designs before building?',why:"Claude would draw two or three versions of four screens: Today, the notification, a task's details, and first-time setup. You pick and scribble on them. The other way is to build straight away and adjust on the phone.",opts:[
   {v:'designs',l:'Yes, designs first'},{v:'build',l:'Build first, adjust on the phone'}]},
+ {part:1,id:'K4',ref:'K4',type:'choice',title:'Do the engine changes wait for the designs too?',why:'You chose to build after the screen designs, and those wait on Part 1. The three decided engine changes (the laundry-grouping window, dropping a wrong starting guess, rejecting a broken clock) have no screen in them, and their last details are now settled.',opts:[
+  {v:'now',l:'Build them now; only the screens wait',d:'Test-first, using the wait. The designs cannot change these three.',rec:1},
+  {v:'wait',l:'Nothing gets built until the designs are done',d:'The engine stays exactly as it is until then.'}]},
  {part:1,id:'K1',ref:'K1',done:'Decided 7 Dec in chat: lockfile update for the twelve, plus three more npm audit found (cross-spawn, ws, source-map-js). No critical left; four wait for Expo.',type:'choice',title:'How to clear the 16 security alerts',why:'GitHub lists 16 alerts in packages Expo and its tools pull in. Only one reaches the app (known since September); the critical one is inside the desktop DevTools app, and the rest are build, dev-server and test tools. Twelve are fixed by versions the packages already allow, and Dependabot already opened pull requests for most of them (#1, #2, #3, #5, all passing). Four need Expo to move.',opts:[
   {v:'refresh',l:'Refresh the lockfile for the twelve, wait for Expo on four',d:'Merge Dependabot PRs #1, #2, #3, #5 on GitHub, plus one small update. Only package-lock.json changes. Clears the critical and three of four highs.',rec:1},
   {v:'override',l:'Also force the four with npm overrides',d:'Clears everything, but forces major versions under Expo; a break might only show in a device build.'},
   {v:'wait',l:'Change nothing; wait for Expo patches',d:'Nothing can break; the alerts stay open.'},
   {v:'sdk',l:'Move to Expo SDK 58',d:'It exists (Dependabot PR #4, which fails as it stands). May clear the last four; the biggest job.'}],note:'Anything to add'},
- {part:1,id:'K2',ref:'K2',type:'list',title:'Three details the I2 merge window needs before it is built',why:'You chose the 75th-percentile window. These three details were not part of that recommendation.',items:[
+ {part:1,id:'K2',ref:'K2',done:'Decided 7 Dec: all three as recommended (4-hour floor with no guess, PERCENTILE.INC, no 36-hour ceiling for now).',type:'list',title:'Three details the I2 merge window needs before it is built',why:'You chose the 75th-percentile window. These three details were not part of that recommendation.',items:[
   ['K2a','Fewer than four gaps and no starting guess: keep today’s 4-hour window.'],
   ['K2b','Compute the 75th percentile with linear interpolation (a spreadsheet’s PERCENTILE.INC), so it moves smoothly.'],
   ['K2c','No 36-hour ceiling for slow tasks yet; add it only if testing shows Saturday/Sunday pairs more than 24 hours apart.']]},
- {part:1,id:'I5q',ref:'I5',type:'choice',title:'Pause and resume: what would you change?',why:'You marked this Discuss. The recommendation: after two skips in a row, one inline hint "Pause until spring?" (never a dialog); resuming restarts the cycle so the paused months are not learned as a gap.',opts:[
+ {part:1,id:'I5q',ref:'I5',done:'Decided 7 Dec: as recommended after all (one inline hint after two skips; resuming restarts the cycle).',type:'choice',title:'Pause and resume: what would you change?',why:'You marked this Discuss. The recommendation: after two skips in a row, one inline hint "Pause until spring?" (never a dialog); resuming restarts the cycle so the paused months are not learned as a gap.',opts:[
   {v:'asrec',l:'As recommended after all'},
   {v:'nohint',l:'No hint; pause only from the task menu',d:'Resuming still restarts the cycle.'},
   {v:'other',l:'Something else',d:'Say what in the note.'}],note:'What you would change'},
- {part:1,id:'K3',ref:'K3',type:'choice',title:'Search on the Tasks screen?',why:'You expect about 40 tasks, right where the brief said to revisit search.',opts:[
+ {part:1,id:'K3',ref:'K3',done:'Decided 7 Dec: a filter-as-you-type field on Tasks in v1.',type:'choice',title:'Search on the Tasks screen?',why:'You expect about 40 tasks, right where the brief said to revisit search.',opts:[
   {v:'yes',l:'Add a filter-as-you-type field in v1',d:'Small, and 40 tasks stay easy to find.',rec:1},
   {v:'no',l:'No search in v1',d:'Revisit when someone passes 40.'}]},
  {part:1,id:'I1',done:"Decided 7 Dec: by state. Written into the engine spec and the brief.",type:'choice',title:'Which Done counts as answering the nudge?',why:'The nudge fires at 9:00; the laundry gets done at 19:00 from the Today row. Counting that as self-started drifts a weekly task to 11 days over half a year.',opts:[

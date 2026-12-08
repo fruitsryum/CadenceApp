@@ -180,7 +180,7 @@ with the security updates (§8, problem 2). Run `git log` yourself before trusti
   merge window from the 75th percentile of raw gaps (and from the seed while there are fewer than
   four), dropping a seed the data contradicts by more than 2.5×, and a `RangeError` for a
   non-finite `now`. Each is marked in `engine-spec.md`, with the tests to add listed before
-  scenario 33. I2 also needs three details answered first (REVIEW.md K2). Done would be: each
+  scenario 33. I2's last three details were settled on 7 December (REVIEW.md K2). Done would be: each
   built test-first, the marks removed, the spec's worked numbers re-derived.
 - **The screens.** `Today` and `Tasks` render a title and one line of text. Their real contents
   are fully specified in the design brief. Carol chose to mock four screens first (Today, the
@@ -199,7 +199,8 @@ with the security updates (§8, problem 2). Run `git log` yourself before trusti
 SQLite data layer and migrations, the scheduler, every real screen, notifications, export/import.
 
 **The next step**, per the review sheet's "Next, in order" (7 December): Carol invites her
-brother to answer Part 1 of the questions; she answers K2, K3 and I5; then the four-screen mockups;
+brother to answer Part 1 of the questions; she answers K4 (whether the engine changes wait for the
+designs); then the four-screen mockups;
 then v1 in this order — `src/services/clock.ts`, UUID v7 ids, the backtest harness, the three
 decided engine changes, SQLite repositories and forward-only migrations, the scheduler, the
 screens. No code task in the repo is marked TODO or FIXME.
@@ -232,7 +233,7 @@ on 7 December. **D1–D9 live in the published design brief, a web page outside 
 | G4 | Tooling clean-up done before the data layer. | Type-check had never run against the tests. |
 | G5 | The backtest harness is the first piece of v1; the engine throws `RangeError` on a non-finite `now`; migration 001 has an append-only `nudge_ratings` table. (7 Dec) | The harness is also the Stats screen's prediction-error metric; a `NaN` clock should fail loudly, not propagate; D7's ratings had no table. |
 | I1 | A Done counts as "from a nudge" by **state, not surface**: any Done while the cycle has a delivered nudge (or is due), before the next check-in, is credited at expected-due, whichever button or row was tapped. (7 Dec) | Done on the 9:00 notification opens the app, and the laundry gets done at 19:00 from the Today row. Counting that as self-started drifts a weekly task to 11 days in 24 cycles. |
-| I2 | The merge window comes from the **75th percentile** of raw gaps, and from the seed while there are fewer than four. *Specified, not built; details in K2.* (7 Dec) | With the median, Saturday-plus-Sunday laundry learned "every 3.5 days" and per-load logging "every 0.83 days" — the one real engine weakness found. |
+| I2 | The merge window comes from the **75th percentile** of raw gaps, and from the seed while there are fewer than four. *Specified, not built.* (7 Dec) | With the median, Saturday-plus-Sunday laundry learned "every 3.5 days" and per-load logging "every 0.83 days" — the one real engine weakness found. |
 | I3 | A new tunable, `seedTrustRatio` 2.5: once a real gap exists, a seed the data contradicts by more than 2.5× leaves the interval blend; the Why card offers "Update the guess?". *Not built.* (7 Dec) | A "weekly" guess on a quarterly chore otherwise produced five false nudges a cycle for two cycles. |
 | I4 | Snapping picks the earliest check-in slot at or after expected-due minus half the tolerance, not the first after the ideal nudge. (7 Dec) | Forward-only snapping nudged a daily task every other day and every-2-days plants every third. |
 | I7 | First run asks "When do you usually get to chores? Mornings / Evenings / Weekends" (9:00, 18:30, or Saturday 10:00 with chore-day snapping, pulled from v1.1 into v1); Snooze on a notification is task-relative (weekly or slower: this weekend; daily: tonight). (7 Dec) | At 9:00 on a weekday nobody has done the laundry, so the honest reply is always "later", and a daily snoozer was nagged more than someone who ignored the app. |
@@ -242,22 +243,24 @@ on 7 December. **D1–D9 live in the published design brief, a web page outside 
 | I12 | Task groups start expanded and collapse once a group passes six tasks or the list passes twenty, remembering each collapse; Bulk log becomes a long-press "Log several as done earlier…" only if the log-only week shows backdated batches, else v1.1. (7 Dec) | Eight tasks in four collapsed groups showed no task names at all; Today's row circles already log several at once. |
 | I13 | No due-score bar on rows until the Today mockup decides it; rows carry the status line only. (7 Dec) | The bar reads as "100%, overdue" on the morning a nudge fires. |
 | B2 | Bundle identifier derived from Carol's surname and the name: `com.tran.<name>`, once B1 is picked. (7 Dec) | Changing it later means everyone reinstalls and loses data. |
-| B6 / B9 | The boyfriend's phone is a Pixel 10, probably Android 17; each person expects about 40 tasks. (7 Dec) | Android 13+ needs the runtime notification permission; 40 is the threshold where Tasks needs search (open as K3). |
+| B6 / B9 | The boyfriend's phone is a Pixel 10, probably Android 17; each person expects about 40 tasks. (7 Dec) | Android 13+ needs the runtime notification permission; 40 is the threshold where Tasks needs search (K3). |
 | B12 | Sub-daily tasks (medication twice a day) are out of v1, probably for good. | Session clustering merges same-day taps, so twice a day would be learned as once a day. |
 | B13 | Diagnostics exports are exchanged by hand (AirDrop, WhatsApp) through dogfood. | Accounts and a backend are weeks of work and a security surface, against the no-server principle. |
 | B15/B16 | Apple account in Carol Tran's name; the app is a household tool for now. | Individual enrollment is fastest; "household tool" sets when the $99 is paid. |
 | B17/B18 | A household picks its own shape; per-task ownership with several owners is v2; "everyone signs off before it counts" is a per-task setting, **off by default**. | Shared completions union into one log, so a shared task learns the household's cadence whoever did it. Build the v1 completion row so an owner and an actor can be added later. |
 | B19 | `LICENSE` stays "all rights reserved". | Keeps every option open while private; the production dependency tree is all permissive, so nothing forces a choice. |
+| I5 | After two skips in a row, one inline hint, "Pause until spring?" (never a dialog); a paused task registers nothing; resuming writes a skip at the resume instant. (7 Dec, after first being marked for discussion) | A weekly lawn task skipped all winter otherwise costs 25 nudges and 25 skips, and on resume the October completion would make it instantly due. |
+| K2 | The I2 window's details: with fewer than four raw gaps and no seed, the 4 h floor; the 75th percentile by linear interpolation (PERCENTILE.INC); no 36 h ceiling for slow tasks unless dogfood shows Saturday/Sunday pairs more than 24 h apart. (7 Dec) | Keeps today's behaviour where there is no evidence, moves smoothly as gaps arrive, and changes the rule once, on evidence. |
+| K3 | Tasks gets a filter-as-you-type field in v1. (7 Dec) | Each person expects about 40 tasks, exactly where the brief said search should be revisited. |
 | K1 | Twelve Dependabot alerts, and three more that only `npm audit` listed (cross-spawn, ws, source-map-js), fixed by one local `npm update` inside existing version ranges; the four Expo-pinned alerts wait for Expo. (7 Dec) | Clears the critical and every fixable high with a lockfile-only change the gate can verify; forcing majors under Expo could break a device build the gate never runs. One local commit instead of four pull-request merges avoids lockfile conflicts between them. |
 | 6 Sep | Commits are authored `fruitsryum`, set repo-locally. | It matches the GitHub account that owns the repo. The machine's global git identity belongs to someone else — leave it alone. |
 | 7 Dec | **Never assume an ambiguity**: every choice with more than one reasonable answer goes to Carol as a written question with a recommendation; work that does not depend on it carries on. | Carol does not want choices made on her behalf. (GUIDELINES §3.) |
 
 **Still open**, by number in the review sheet: **B1** (the name) — blocks the first device build;
-**B3–B5, B8, B10, B11** (product shape, some with a recommendation awaiting confirmation); **I5**
-(pause and resume — Carol wants to discuss it); **I6** (the button labels: "Too soon / Later"
+**B3–B5, B8, B10, B11** (product shape, some with a recommendation awaiting confirmation); **I6** (the button labels: "Too soon / Later"
 recommended); **I11** (learn before building: a two-week text-message test); **J** (mock the
-screens first, and with what tool); **K2** (three details of the I2 window); **K3** (search on
-Tasks). Questions marked "Part 1" on the answer page
+screens first, and with what tool); **K4** (whether the three engine changes wait for the
+designs). Questions marked "Part 1" on the answer page
 are the brother's as well as Carol's.
 
 ---

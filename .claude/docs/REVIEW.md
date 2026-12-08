@@ -2,11 +2,11 @@
 
 **How to use this file:** the quickest way to answer is the **answer page**, https://claude.ai/artifact/RDJ3khW8r8jvjCw1CCo6oQ: tap an answer and it saves by itself, and your brother can answer there too once invited as an Editor. Or type your answers under each item here (replace the `>` line). Either way, tell Claude **"Read .claude/docs/REVIEW.md and pick up where we left off"** and it will read both, copy the page's answers into this file, update the design, and continue. Claude never assumes an ambiguity: every question it has lands on the page and here (GUIDELINES §3).
 
-**Where things stand (7 Dec 2026):** the design is done; D1–D9, G1–G4 and D are decided, and on 7 Dec, on the answer page, so are I1–I4, I7–I10, I12, I13, G5, B2, B6 and B9. v0, the engine, is done (313 tests; `npm run check` green on 7 Dec). The engine changes those answers decided (I2 merge window, I3 seed trust, G5 RangeError) are written into `engine-spec.md` but **not yet built**. **Answer on the answer page**, https://claude.ai/artifact/RDJ3khW8r8jvjCw1CCo6oQ: tap and it saves; this file stays the record. **Your brother has not answered Part 1 yet** (the name, the button labels, chore time, his chores, his role, the text-message test, designs first), so the four-screen designs have not started, and you chose to build after the designs. Still open: B1, I5 (you marked Discuss), I6, I11, J, K2 and K3. K1 is done: twelve Dependabot alerts and three more from `npm audit` were fixed by a lockfile update on 7 Dec; the four Expo pins remain, and only one of those reaches the app (H1). The design brief, https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387, was republished on 7 Dec with these decisions.
+**Where things stand (7 Dec 2026):** the design is done; D1–D9, G1–G4 and D are decided, and on 7 Dec, on the answer page, so are I1–I4, I7–I10, I12, I13, G5, B2, B6 and B9. v0, the engine, is done (313 tests; `npm run check` green on 7 Dec). The engine changes those answers decided (I2 merge window, I3 seed trust, G5 RangeError) are written into `engine-spec.md` but **not yet built**. **Answer on the answer page**, https://claude.ai/artifact/RDJ3khW8r8jvjCw1CCo6oQ: tap and it saves; this file stays the record. **Your brother has not answered Part 1 yet** (the name, the button labels, chore time, his chores, his role, the text-message test, designs first), so the four-screen designs have not started, and you chose to build after the designs. Still open: B1, I6, I11, J and K4; I5, K2 and K3 were decided later on 7 Dec. K1 is done: twelve Dependabot alerts and three more from `npm audit` were fixed by a lockfile update on 7 Dec; the four Expo pins remain, and only one of those reaches the app (H1). The design brief, https://claude.ai/code/artifact/63ecad6d-a16a-4254-a6f1-ea9d7b637387, was republished on 7 Dec with these decisions.
 
 **Added 11 Sept:** `HANDBOOK.md` at the repo root is the document a developer follows to continue this project with no AI at all — commands with dated results, architecture, every decision with its reason, known problems. Regenerate it with `/handbook`. Name **round two** is under B1 (twenty coined words checked; four clean, all with `.com` gone, so Oftish still wins). Three stale claims were corrected: the two Dependabot advisories are not the same kind of problem (H1), the 3 Sept verifier's verdicts did land (H6), and the lockfile was regenerated so `npm install` no longer dirties the tree.
 
-**Next, in order (about ten minutes of your time):** (1) invite your brother to the answer page by email as an **Editor** (the level that lets someone outside your organization save) and ask him to answer Part 1; (2) answer **K2, K3 and I5** on the page ("as recommended" is enough); (3) once Part 1 is in, say **"design the screens"** for the four-screen mockups; building starts after them. Type **/commit** to save the 7 Dec changes.
+**Next, in order (about ten minutes of your time):** (1) invite your brother to the answer page by email as an **Editor** (the level that lets someone outside your organization save) and ask him to answer Part 1; (2) answer **K4** on the page (whether the engine changes wait for the designs) ("as recommended" is enough); (3) once Part 1 is in, say **"design the screens"** for the four-screen mockups; building starts after them. Type **/commit** to save the 7 Dec changes.
 
 ---
 
@@ -362,10 +362,9 @@ Forward snapping halves their nudge rate: a daily task done at 09:30 has its nud
 - **Recommended:** let the snap pull back to the earliest slot at or after expected-due minus half the tolerance (the span the engine already treats as "due"); for a daily task that is the same morning; for Saturday laundry it becomes Saturday 09:00, which is what "Laundry day" should mean anyway.
 - Alternative: pure forward snapping, and the create screen says daily tasks are reminded the morning after.
 
-### I5. Seasonal skips and pause/resume (actions layer + spec §7) — 7 Dec: Carol marked "Discuss" on the answer page; open, and asked again there.
+### I5. Seasonal skips and pause/resume (actions layer + spec §7) — decided 7 Dec on the answer page by Carol: as recommended (after first marking it Discuss); applied 7 Dec: engine-spec skip addendum, GUIDELINES §2 and the brief.
 Skip is per cycle: a weekly lawn task skipped from every nudge through a winter costs 25 nudges and 25 skips, each counting against the morning cap. Pause exists in the backlog but nothing says what the engine sees on resume: without a skip written at resume, the spring anchor is the October mow, the task is instantly "nudge now", and History shows "180 d after previous".
 - **Recommended:** after the second consecutive skip, one inline hint "Pause until spring?" (never a dialog); on resume write a skip event at the resume instant so the anchor restarts and the paused gap is excluded by the existing rule; a scheduler test "paused tasks register nothing; resume anchors at resume".
->
 
 ### I6. The button labels: "Not yet" reads as "not now" but teaches "too early"
 In plain English "Not yet" and "yes, but not now" are the same sentence. Simulated: your boyfriend taps Not yet at the Tuesday 9:00 nudge meaning "not now", does the chore Saturday from the re-nudge, every week → 7 d drifts to 8.05 after 7 cycles, 9.26 after 14, 10.75 after 24; the nudge moves from Saturday to the following Wednesday. These are the exact numbers G1 used to reject a teaching snooze. H2's "Not yet first on the snoozed notification" makes the mis-tap the default.
@@ -441,20 +440,26 @@ On 7 Dec GitHub showed sixteen open alerts (1 critical, 4 high, 8 moderate, 3 lo
 - **Cost to reverse:** cheap — a lockfile change, reverted with git.
 - **Applied 7 Dec:** `npm update shell-quote brace-expansion compression node-forge` moved shell-quote to 1.12.0, compression to 1.8.2, node-forge to 1.4.4 and brace-expansion to 1.1.22 and 5.1.4, clearing the twelve. `npm audit` then showed three findings Dependabot never listed, all build or dev tooling with in-range fixes; Carol chose (in chat) to include them: cross-spawn 7.1.2 (critical, Expo build fingerprinting), ws 7.5.14 and 8.23.1 (Expo dev server, Metro, Jest), source-map-js 1.3.0 (postcss in Metro). Only `package-lock.json` changed; `npm run check` stayed green. Left for Expo: `zod`, `glob`, `uuid`, `decode-uri-component`. Dependabot PRs #1, #2, #3 and #5 are superseded and should close themselves (unverified until they do); #4 stays unmerged.
 
-### K2. Three details the I2 merge window needs before it is built
+### K2. Three details the I2 merge window needs before it is built — decided 7 Dec on the answer page by Carol: K2a, K2b and K2c as recommended; applied 7 Dec: engine-spec §4.1.
 I2 (decided 7 Dec) bases the merge window on the 75th percentile of raw gaps, and on the seed while there are fewer than four. Three details were not part of the recommendation:
 - **K2a. Fewer than four raw gaps and no seed.** Recommended: keep today's 4 h floor as the window, the current behaviour for a new unseeded task.
 - **K2b. How the 75th percentile is computed.** Recommended: linear interpolation between ranks (a spreadsheet's PERCENTILE.INC), so the window moves smoothly as gaps arrive.
 - **K2c. The 36 h ceiling** the 3 Sept review suggested for weekly-or-slower tasks, which would catch a Saturday/Sunday pair more than 24 h apart. Recommended: not now; revisit if dogfood shows such pairs, so the rule changes once, on evidence.
 - **Cost to reverse:** cheap until the change reaches phones; after that a different window re-clusters existing logs, so estimates move.
->
 
-### K3. Search on Tasks, now that you expect about 40 tasks (B9)
+### K3. Search on Tasks, now that you expect about 40 tasks (B9) — decided 7 Dec on the answer page by Carol: option 1, a filter-as-you-type field in v1; applied 7 Dec: the brief.
 The brief says "No search in v1; revisit above ~40 tasks", and your B9 answer is about 40.
 1. **Add a filter-as-you-type field to Tasks in v1** (recommended): small, and a 40-task inventory stays usable from day one.
 2. **No search in v1**: revisit when someone passes 40.
 - **Recommended:** option 1, because the expected size sits on the threshold.
 - **Cost to reverse:** cheap — one UI element.
+
+### K4. Do the three decided engine changes wait for the designs too?
+You chose to build after the four-screen designs (answer page, 7 Dec), and the designs wait on your brother's Part 1. The three decided engine changes (I2 merge window, I3 seed trust, G5 RangeError) are pure engine work with no screen in them, and K2 has settled the last details they needed.
+1. **Build them now, test-first; only the app screens wait for the designs** (recommended): the engine is independent of every screen, and the specification is complete.
+2. **Nothing is built until the designs are done**: the engine stays exactly as it is until then.
+- **Recommended:** option 1, because the designs cannot change anything in these three changes, and building them now uses the wait.
+- **Cost to reverse:** cheap — only the order of work changes.
 >
 
 ## F. When you come back — what to tell Claude
