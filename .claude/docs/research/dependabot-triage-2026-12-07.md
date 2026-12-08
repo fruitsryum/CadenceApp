@@ -56,3 +56,32 @@ cross-spawn ws source-map-js` gave 7.1.2, 7.5.14 / 8.23.1 and 1.3.0. Only `packa
 changed, and `npm run check` stayed green (313 tests). After both updates `npm audit` reports 40
 (35 moderate, 5 high, no critical), every high in the two Expo-pinned chains (`zod`;
 `decode-uri-component` via `query-string` and `expo-router`).
+
+## 8 December: the rescan, five new alerts, and the SDK 57 patch upgrade (REVIEW.md K5)
+
+GitHub rescanned after the K1 update: the alerts it fixed closed. Five new moderate alerts appeared, all tooling, and Dependabot opened #7, #8 and #9.
+
+| Alert | Package (installed) | Pulled in by | Reaches the app? | Outcome |
+|---|---|---|---|---|
+| #21, #23 | minimatch 10.2.6 (fixed 11.0.1 / 11.0.8) | `@expo/config`, `@expo/config-plugins`, `@expo/fingerprint` | No — config and build fingerprinting | Config copies now on 11.0.11; **`@expo/fingerprint` still pins `^10.2.6`, so both stay open** |
+| #22 | glob 13.0.6 (fixed 13.0.7) | `@expo/cli`, `@expo/metro-config`, `@expo/config*`, `@expo/fingerprint` | No — CLI and config | glob 13 gone (14.0.8) |
+| #25 | glob ≤ 14.0.5 (fixed 14.0.6) | the above, and `glob` 7.2.3 under Jest 29 | No — CLI, config, tests | 14.0.8 for Expo; **Jest's 7.2.3 keeps it open** until Jest 30 |
+| #24 | terser 5.51.2 (fixed 5.51.3) | Metro's minifier | No — build time; the leak is of source maps given to terser | 5.51.4 |
+
+**Step one (lockfile only, in range):** `npm update terser glob minimatch uuid @expo/config-plugins @expo/config @expo/fingerprint`. `@expo/config-plugins` 57.0.13 takes `xcode` 4, which dropped `uuid` (#1).
+
+**Step two (Carol chose it in chat, K5):** `npx expo install --fix`, Expo's SDK 57 patch upgrade: 15 packages in `package.json` (`expo` ~57.0.34, `expo-router` ~57.0.32 …), still SDK 57. `@expo/cli` 57.0.35 no longer depends on `zod` and uses `glob` 14; `@expo/metro-config` 57.0.14 replaced `glob` with `tinyglobby`. `expo install` also added the `expo-image` and `expo-web-browser` config plugins to `app.json`: both no-ops as added (read in source). Then `npm update zod` (only `eslint-plugin-react-hooks` still needs it, declaring `^3.25.0 || ^4.0.0`) gave 4.6.7, closing #9.
+
+**Checked:** `npm run check` green (313 tests); `npx expo export --platform android` and `--platform ios` built; `npx expo install --check` up to date; `npm audit` 34 (31 moderate, 3 high, no critical). New transitive package worth naming: `2g` 1.0.1 (structured logging, maintained by an Expo team member), under `@expo/cli` → `@expo/ws-tunnel`, dev tooling.
+
+**Still open:** #2 and #20 `decode-uri-component` — the one in the app bundle; `expo-router` 57.0.32 still uses `query-string` 7, so it waits for SDK 58 (PR #8 is that move and is not merged); safe only while v1 registers no deep-link handlers (REVIEW.md H1). #21, #23 `minimatch` 10 and #25 `glob` 7: tooling.
+
+## 8 December, later: the last three (REVIEW.md K6)
+
+Carol: "fix these all". None had an in-range fix; each was asked separately and the recommendation taken.
+
+- **`decode-uri-component` (#2, #20) — vendored.** Fixed releases (0.4.0+) are `"type": "module"` with only an ESM default export; `query-string` 7.1.3 does `const decodeComponent = require('decode-uri-component')` and calls it, so overriding to 0.5.1 would hand it a namespace object. `vendor/decode-uri-component/` is upstream 0.5.1 (read in full from `npm pack`) with `export default` turned into `module.exports`, plus its MIT licence and adjusted types. Wiring: `"decode-uri-component": "file:./vendor/decode-uri-component"` in `dependencies` and `"overrides": {"decode-uri-component": "$decode-uri-component"}` — npm 10.5.0 resolved a bare `file:` override relative to `query-string`'s folder and left an "Invalid Version" lockfile entry. Measured with `'%E0'.repeat(n) + '%'`: 0.2.2 took 7.3 s at n = 500, 33 s at 1 000, 146 s at 2 000; the vendored copy about 1 ms. Test: `vendor/decode-uri-component/index.test.js`. **Correction to the question asked:** `expo-router` 58.0.34 has no `query-string` dependency, so SDK 58 does fix this; the earlier check read older 58.x releases.
+- **`minimatch` 10.2.6 (#21, #23) — forced to 11.** `"overrides": {"@expo/fingerprint": {"minimatch": "^11.0.11"}}`; the stale lock entry had to be removed before npm applied it. That exposed `@typescript-eslint/typescript-estree` 8.69 (`^10.2.2`); `npm update` of the `@typescript-eslint/*` packages to 8.75 (in range, `minimatch ^11.0.1`) cleared it. `createFingerprintAsync('.', {ignorePaths: [...]})` ran.
+- **`glob` 7.2.3 under Jest 29 (#25) — dismissed** as `tolerable_risk` with a comment. Jest 30's `@jest/reporters` uses `glob` ^10.3.10 (still ≤ 14.0.5); glob 14's CommonJS build sets `__esModule` with no default export, so Jest 29's `_interopRequireDefault(require('glob')).default.sync` would throw.
+
+**Checked:** `npm run check` green (318 tests, 8 suites); `npx expo export` Android and iOS; `npx expo install --check` up to date; `npm audit` 23 moderate, 0 high, 0 critical.

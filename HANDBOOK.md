@@ -330,21 +330,31 @@ Each rule with its reason, because a rule without one gets argued away by the ne
    been clean (most recently three on 7 December). Cause unknown; most likely a Jest worker dying
    under load. If a suite count drops with no assertion failures, re-run before believing it.
 
-2. **Four security alerts stay open until Expo moves; one of them ships in the app.** On
+2. **Security alerts: every one is fixed or dismissed with a reason, and one fix is a vendored copy.** On
    7 December GitHub listed sixteen Dependabot alerts (1 critical, 4 high), all in packages Expo
    and its tools pull in. Triage: `.claude/docs/research/dependabot-triage-2026-12-07.md`.
    - **Fixed the same day (REVIEW.md K1):** twelve of them, plus three that only `npm audit`
      listed (cross-spawn, ws, source-map-js), by one `npm update` inside the version ranges the
      packages already allow — a lockfile-only commit, gate green. No critical remains; `npm audit`
      reports 40 (35 moderate, 5 high).
-   - **Still open, pinned by Expo:** `zod`, `glob`, `uuid` and `decode-uri-component`. They need an
-     Expo patch release or a deliberate upgrade to SDK 58 (read its versioned docs first).
-   - **Only `decode-uri-component` reaches the app** (`expo-router` → `query-string`). It is safe
-     only because v1 registers no deep-link handlers; if deep-link logging is ever added
-     (FUTURE.md §5), re-examine it first. Everything else is tooling on the developer's machine.
-   - **Dependabot pull requests:** #1, #2, #3 and #5 are superseded by the update and should close
-     themselves (unverified until they do). #4 moves zod to 4 and Expo to SDK 58 and fails CI at
-     `npm ci` because its lockfile is out of sync — do not merge it as it stands.
+   - **8 December (REVIEW.md K5):** five new tooling alerts appeared. An in-range `npm update` and
+     the Expo SDK 57 patch upgrade (`npx expo install --fix`, still SDK 57) cleared them along with
+     `zod`, `glob` 13 and `uuid`; gate green, Android and iOS bundles export. `npm audit`: 34
+     (31 moderate, 3 high, no critical).
+   - **Later on 8 December (REVIEW.md K6):** `decode-uri-component`, the only one that reaches the
+     app (`expo-router` → `query-string` 7), is the patched 0.5.1, copied as CommonJS into
+     `vendor/decode-uri-component/` (upstream is ESM-only, and `query-string` 7 uses `require()`)
+     and wired in by `package.json` (a `file:` dependency plus an override). Its test sits beside it.
+     `minimatch` is forced to 11 under `@expo/fingerprint` by an override. Jest's `glob` 7 alert
+     was dismissed on GitHub as tolerable risk (no fix exists that does not break Jest 29).
+     `npm audit`: 23 moderate, no high, no critical.
+   - **When moving to Expo SDK 58:** delete `vendor/decode-uri-component/`, its `file:` dependency
+     and both overrides, then reinstall — `expo-router` 58.0.34 no longer uses `query-string`.
+     Read the SDK 58 versioned docs first.
+   - **Dependabot pull requests:** #1, #2, #3, #7 and #9 are superseded by the updates and should
+     close themselves (unverified until they do). #4 and #8 move to Expo SDK 58 — #4 fails CI at
+     `npm ci` because its lockfile is out of sync; neither is merged, since SDK 58 is a deliberate
+     upgrade, not a Dependabot merge.
    - `npm audit fix --force` still offers to downgrade Expo to 46: never run it.
 
 3. **Dependabot's own update runs sometimes fail in the Actions tab** (the latest, 1 December 2026,

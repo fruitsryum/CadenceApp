@@ -88,8 +88,8 @@ fake data" and §2 for the rest; the alert detail under the npm-audit rule is fr
 - **Never `npm audit fix --force`.** It downgrades Expo. Sixteen Dependabot alerts were open on
   7 Dec 2026, all transitive: only `decode-uri-component` (via `expo-router`) reaches the app;
   the rest are build, dev-server or test tooling. K1 (7 Dec) fixed twelve, plus three findings
-  only `npm audit` listed, with an in-range lockfile update; the four Expo pins (`zod`, `glob`,
-  `uuid`, `decode-uri-component`) wait for Expo. Detail in
+  only `npm audit` listed, with an in-range lockfile update; the Expo SDK 57 patch upgrade (K5, 8 Dec) cleared `zod`, `glob` 13,
+  `uuid` and `terser`; K6 (8 Dec) vendored the patched `decode-uri-component` (`vendor/`, retire at SDK 58), forced `minimatch` 11 under `@expo/fingerprint`, and dismissed Jest's `glob` 7 alert. Detail in
   `.claude/docs/research/dependabot-triage-2026-12-07.md`.
 - **Generated `ios/` and `android/` are never committed.** Every native tweak is a config plugin.
 - LF line endings, enforced by `.gitattributes`.

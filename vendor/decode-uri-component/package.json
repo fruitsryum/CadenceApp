@@ -1,0 +1,9 @@
+{
+  "name": "decode-uri-component",
+  "version": "0.5.1",
+  "description": "CommonJS copy of decode-uri-component 0.5.1, vendored for query-string 7 (see index.js)",
+  "license": "MIT",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "private": true
+}
